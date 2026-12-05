@@ -17,6 +17,8 @@ import os
 import time
 from typing import Any, Dict, List
 
+from . import suite
+
 LEVELS = ("info", "warn", "crit")
 MAX_QUEUE = 500          # дальше события отбрасываются (Сторож не работает или не читает)
 MAX_LOG = 300            # сколько отправленных событий хранить
@@ -43,6 +45,8 @@ def emit(source: str, text: str, level: str = "info", key: str = "", every: int 
             level = "info"
         text = (text or "").strip()[:MAX_TEXT]
         if not text:
+            return False
+        if suite.config().get("notify") == "off":
             return False
         if key and every > 0:
             mark = os.path.join(_dir("state"), hashlib.sha1((source + "\0" + key).encode("utf-8")).hexdigest()[:20])

@@ -14,7 +14,7 @@ import ssl
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from nui import events
+from nui import events, suite
 
 from ..bot import Bot
 from .. import deps, restart_acl
@@ -389,7 +389,8 @@ class Sentinel(Bot):
         return Check("net", "Интернет", "warn", "частично: молчит " + ", ".join(h for h in res if h not in up), 0.3)
 
     def chk_ssl(self) -> Check:
-        hosts = [h.strip() for h in re.split(r"[,\s]+", str(self.pref("ssl_hosts") or "")) if h.strip()]
+        # свой список из настроек бота сильнее; без него берётся общий домен набора (nsuite config)
+        hosts = [h.strip() for h in re.split(r"[,\s]+", str(self.pref("ssl_hosts") or suite.config().get("domain") or "")) if h.strip()]
         if not hosts:
             return Check("cert", "SSL", "na", "домены не заданы (🛠 см. Настройки)")
         worst, notes = 99999, []

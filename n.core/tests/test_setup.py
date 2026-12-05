@@ -28,6 +28,27 @@ class SetupTests(unittest.TestCase):
             del os.environ["SSH_CONNECTION"]
         self.assertLess(cmds.index(["ufw", "allow", "2222/tcp"]), cmds.index(["ufw", "--force", "enable"]))
 
+    def test_config_validates_and_notify_off_stops_events(self):
+        import tempfile
+        from nsuite import settings
+        from nui import events, suite
+        old = dict(os.environ)
+        os.environ["NSUITE_ROOT"] = tempfile.mkdtemp()
+        os.environ.pop("NSUITE_ETC", None)
+        os.environ.pop("NSUITE_EVENTS", None)
+        try:
+            for key, bad in (("domain", "a b"), ("notify", "maybe"), ("nope", "1")):
+                with self.assertRaises(ValueError):
+                    settings.put(key, bad)
+            settings.put("domain", "example.org")
+            self.assertEqual(suite.config()["domain"], "example.org")
+            settings.put("notify", "off")
+            self.assertFalse(events.emit("t", "x"))
+            settings.put("notify", "")
+            self.assertTrue(events.emit("t", "x"))
+        finally:
+            os.environ.clear(); os.environ.update(old)
+
 
 if __name__ == "__main__":
     unittest.main()
