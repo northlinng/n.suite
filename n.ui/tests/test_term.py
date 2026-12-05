@@ -70,5 +70,15 @@ class OneLineMenuTests(unittest.TestCase):
         self.assertEqual(at, list(range(at[0], at[0] + 5)))
 
 
+class NarrowDesktopTests(unittest.TestCase):
+    def test_saved_desktop_mode_does_not_block_phone(self):
+        old, ui.MODE = ui.MODE, "desktop"
+        try:
+            self.assertTrue(ui.is_compact(53))
+            self.assertFalse(ui.is_compact(70))
+        finally:
+            ui.MODE = old
+
+
 if __name__ == "__main__":
     unittest.main()

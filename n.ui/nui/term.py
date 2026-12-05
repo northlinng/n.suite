@@ -97,14 +97,13 @@ def init_mode() -> None:
 
 
 def is_compact(w: Optional[int] = None) -> bool:
-    """Компактная раскладка: мобильный режим или узкое окно (меньше 80 колонок)."""
+    """Компактная раскладка: мобильный режим или узкое окно (меньше 80 колонок).
+    Режим «компьютер» действует от 60 колонок: на более узком экране он не помещается."""
     if MODE == "mobile":
         return True
-    if MODE == "desktop":
-        return False
     if w is None:
         w = shutil.get_terminal_size((100, 30)).columns
-    return w < 80
+    return w < (60 if MODE == "desktop" else 80)
 
 
 # ───────────────────────── палитра (чёрный → синий → фиолетовый → лаванда) ─────────────────────────
@@ -449,7 +448,7 @@ class Term:
     def _sync_mouse(self) -> None:
         """Мышь/тапы включаем только в компактном режиме (иначе мешает выделять текст)."""
         want = False
-        if MODE != "desktop" and is_compact(self.size()[0]):
+        if is_compact(self.size()[0]):
             want = bool(_ui_cfg().get("mouse", True))
         if want != self._mouse:
             self._w("\x1b[?1000h\x1b[?1006h" if want else "\x1b[?1000l\x1b[?1006l")
