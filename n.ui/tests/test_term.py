@@ -29,9 +29,6 @@ class WrapTests(unittest.TestCase):
             self.assertLessEqual(sum(len(k) + 2 + 1 + len(lab) for k, lab in r) + 2 * (len(r) - 1), 36)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class AutoWidthTests(unittest.TestCase):
     def test_menu_grows_instead_of_wrapping(self):
@@ -53,3 +50,25 @@ class AutoWidthTests(unittest.TestCase):
             pass
         txt = re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", "\n".join(F.out) if isinstance(F.out, list) else str(F.out))
         self.assertIn("Обновить из GitHub  подтянуть новые файлы сайта (Обновить / Принудительно / Отменить)", txt)
+
+
+class OneLineMenuTests(unittest.TestCase):
+    def test_long_descriptions_do_not_double_rows(self):
+        import re
+
+        class F:
+            crumbs = []
+            def size(self): return (50, 30)
+            def render(self, x): F.out = x; raise KeyboardInterrupt
+            def __getattr__(self, n): return lambda *a, **k: None
+
+        items = [(str(i), f"Пункт {i}", "очень длинное пояснение " * 3) for i in range(1, 6)]
+        with self.assertRaises(KeyboardInterrupt):
+            ui.menu(F(), "Меню", items)
+        lines = [re.sub(r"\x1b\[[0-9;]*m", "", x) for x in F.out]
+        at = [n for n, x in enumerate(lines) if "Пункт " in x]
+        self.assertEqual(at, list(range(at[0], at[0] + 5)))
+
+
+if __name__ == "__main__":
+    unittest.main()

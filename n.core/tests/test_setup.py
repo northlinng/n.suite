@@ -1,0 +1,33 @@
+"""Тесты мастера настройки: проверка профиля и порядок команд. Ничего не выполняют."""
+import os, sys, unittest
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(REPO, "n.core"))
+sys.path.insert(0, os.path.join(REPO, "n.ui"))
+
+from nsuite import setup  # noqa: E402
+
+
+class SetupTests(unittest.TestCase):
+    def test_default_profile_is_valid_and_changes_nothing_on_server(self):
+        p = setup.validate({})
+        self.assertEqual(setup.server_steps(p), [])
+
+    def test_bad_values_are_rejected(self):
+        for bad in ({"hostname": "a;reboot"}, {"swap_gb": "999"}, {"programs": ["nope"]},
+                    {"options": ["panel:nope"]}, {"server": {"firewall": "yes"}}, {"oops": 1}):
+            with self.assertRaises(ValueError, msg=bad):
+                setup.validate(bad)
+
+    def test_ssh_is_allowed_before_firewall_is_enabled(self):
+        os.environ["SSH_CONNECTION"] = "1.2.3.4 5555 5.6.7.8 2222"
+        try:
+            p = setup.validate({"server": {"firewall": True}})
+            cmds = [c for _t, cs in setup.server_steps(p) for c in cs]
+        finally:
+            del os.environ["SSH_CONNECTION"]
+        self.assertLess(cmds.index(["ufw", "allow", "2222/tcp"]), cmds.index(["ufw", "--force", "enable"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

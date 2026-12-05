@@ -730,7 +730,7 @@ def too_small(term: Term) -> bool:
 def draw_too_small(term: Term) -> None:
     w, h = term.size()
     need = "30×10" if is_compact(w) else "60×16"
-    msg = ["Окно слишком маленькое.", f"Нужно минимум {need}, сейчас {w}×{h}.", "Растяните окно или поверни телефон."]
+    msg = ["Окно слишком маленькое.", f"Нужно минимум {need}, сейчас {w}×{h}.", "Растяните окно или поверните телефон."]
     lines = [""] * max((h - 3) // 2, 0) + [pad(st(m, C.warn), w, "c") for m in msg]
     term.render(lines)
 
@@ -774,30 +774,31 @@ def menu(term: Term, title: str, items: Sequence[MenuItem], subtitle: Sequence[s
             nat_s = max([vlen(x) for x in subtitle] or [0])
             need = max(4 + 5 + nat_l + (3 + nat_d if nat_d else 0), nat_s + 4)
             bw = min(max(width, need), mx)
-            show_desc = bw >= 64
-            if show_desc and bw >= 4 + 5 + nat_l + 3 + min(nat_d, 1):
-                lw = max(nat_l, 12) + 2
-            else:
-                lw = min(34, max((bw - 10) // 2, 12)) if show_desc else max(bw - 9, 8)
-            dw = max(bw - 4 - (5 + lw) - 1, 0)
+            # описание рядом с названием, только если ВСЕ пункты влезают в одну строку; иначе список
+            # остаётся однострочным, а описание выбранного пункта выводится внизу окна
+            lw = max(nat_l, 12) + 2
+            dw = bw - 4 - (5 + lw) - 1
+            show_desc = bool(nat_d) and dw >= nat_d
+            if not show_desc:
+                lw, dw = max(bw - 9, 8), 0
+            tips: List[List[str]] = []
+            if nat_d and not show_desc:
+                tips = [wrap(i[2], bw - 4) if i[2] else [] for i in items]
+            tip_h = max([len(t) for t in tips] or [0])
             hints_eff = hints or [("↑↓", "выбор"), ("Enter", "открыть"), ("Esc", "назад")]
             avail = h - 4 - footer_extra(term, hints_eff, status)
             sub = [seg for ln in subtitle for seg in (wrap(ln, bw - 4) if vlen(ln) > bw - 4 and "\x1b" not in ln else [ln])]
             sub_n = len(sub) + (1 if sub else 0)
-            fixed = len(banner) + 1
-            max_rows = max(avail - fixed - 2 - sub_n, 3)
+            extra_n = tip_h + 1 if tip_h else 0
+            heights = [len(wrap(i[1], lw) or [""]) for i in items]
+            # крупный баннер уступает место списку, если из-за него пришлось бы прокручивать
+            shown_banner = list(banner)
+            room = avail - 3 - sub_n - extra_n
+            if shown_banner and room - len(shown_banner) < sum(heights) <= room:
+                shown_banner = []
+            fixed = len(shown_banner) + 1
+            max_rows = max(avail - fixed - 2 - sub_n - extra_n, 3)
 
-            def item_lines(i: int) -> List[Tuple[str, str]]:
-                """Строки пункта (подпись, пояснение): весь текст виден целиком, длинное переносится."""
-                _v, lab, dsc = items[i]
-                ll = wrap(lab, lw) or [""]
-                dl = wrap(dsc, dw if show_desc else bw - 9) if dsc else []
-                if show_desc:
-                    n = max(len(ll), len(dl))
-                    return [(ll[k] if k < len(ll) else "", dl[k] if k < len(dl) else "") for k in range(n)]
-                return [(x, "") for x in ll] + [("", x) for x in dl]
-
-            heights = [len(item_lines(i)) for i in range(len(items))]
             if idx < ws:
                 ws = idx
             while ws < idx and sum(heights[ws:idx + 1]) > max_rows:
@@ -813,27 +814,28 @@ def menu(term: Term, title: str, items: Sequence[MenuItem], subtitle: Sequence[s
                 val = items[i][0]
                 dis = val in disabled
                 key_s = f"{val}" if len(val) == 1 else " "
-                for n, (lab_l, dsc_l) in enumerate(item_lines(i)):
+                dsc = items[i][2] if show_desc else ""
+                for n, lab_l in enumerate(wrap(items[i][1], lw) or [""]):
                     k = key_s if n == 0 else " "
+                    dsc_l = dsc if n == 0 else ""
                     if i == idx:
                         ln = (st(f" {G['sel']} " if n == 0 else "   ", C.acc, C.selbg) + st(f"{k} ", C.acc, C.selbg, bold=True) +
-                              st(pad(lab_l, lw if show_desc else bw - 9), C.white, C.selbg, bold=True) +
+                              st(pad(lab_l, lw), C.white, C.selbg, bold=True) +
                               (st(pad(dsc_l, dw), C.text, C.selbg) if show_desc else ""))
-                        if not show_desc and dsc_l:
-                            ln = st("     ", C.acc, C.selbg) + st(pad(dsc_l, bw - 9), C.text, C.selbg)
                     else:
                         ln = ("   " + st(f"{k} ", C.acc2 if not dis else C.faint, bold=True) +
-                              st(pad(lab_l, lw if show_desc else bw - 9), C.text if not dis else C.faint) +
+                              st(pad(lab_l, lw), C.text if not dis else C.faint) +
                               (st(pad(dsc_l, dw), C.dim) if show_desc else ""))
-                        if not show_desc and dsc_l:
-                            ln = "     " + st(pad(dsc_l, bw - 9), C.dim)
                     rows.append(ln)
                     rowmap.append(i)
             inner = sub + ([""] if sub else []) + rows
+            if tip_h:
+                tip = tips[idx] if items else []
+                inner += [st(G["h"] * (bw - 4), C.faint)] + [st(x, C.dim) for x in tip] + [""] * (tip_h - len(tip))
             ttl = title if visible >= len(items) else f"{title} {idx + 1}/{len(items)}"
             blk = box(inner, bw, title=ttl)
-            pre = 0 if banner else max((avail - len(blk)) // 2, 0)
-            body = list(banner) + [""] + center_block(blk, term, top=bool(banner))
+            pre = 0 if shown_banner else max((avail - len(blk)) // 2, 0)
+            body = shown_banner + [""] + center_block(blk, term, top=bool(shown_banner))
             row0 = 2 + fixed + pre + 1 + sub_n          # экранная строка (0-based) первого пункта
             term.render(frame(term, body, hints_eff, status))
         k = term.key(timeout=1.0)
@@ -1078,7 +1080,10 @@ def spinner(term: Term, text: str, fn: Callable[[], Any]) -> Any:
         ch = frames[i % len(frames)]
         i += 1
         w, h = term.size()
-        blk = box(["", pad(st(ch, C.acc, bold=True) + "  " + st(text, C.text), 54, "c"), ""], 60, title="Подождите")
+        bw = max(min(max(60, vlen(text) + 9), w - 2), 20)
+        rows = [pad((st(ch, C.acc, bold=True) + "  " if n == 0 else "   ") + st(t, C.text), bw - 4, "c")
+                for n, t in enumerate(wrap(text, max(bw - 7, 8)))]
+        blk = box([""] + rows + [""], bw, title="Подождите")
         term.render(frame(term, center_block(blk, term), []))
         t.join(0.09)
     try:

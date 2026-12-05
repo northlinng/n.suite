@@ -39,7 +39,7 @@ class MobileTests(unittest.TestCase):
         self.assertIn("Меню", s)
 
     def test_desktop_has_no_mouse(self):
-        s, st, raw = drive(["python3", "-B", "-m", "stk"], [], env(), rows=30, cols=110)
+        s, st, raw = drive(["python3", "-B", "-m", "stk"], [], env(), rows=36, cols=110)
         self.assertNotIn("\x1b[?1000h", raw)
         self.assertIn("Simple ToolKit", s)
 
@@ -48,8 +48,8 @@ class MobileTests(unittest.TestCase):
         self.assertNotIn("Simple ToolKit", s)
 
     def test_tap_opens_menu_item(self):
-        # баннер(1) + пустая(1) + рамка(1): каждый пункт занимает несколько строк (подпись + пояснение): «Сайты» начинаются с y=11
-        s, st, raw = drive(["python3", "-B", "-m", "stk"], ["\x1b[<0;10;11M", 1.0], env(), rows=24, cols=44)
+        # баннер(1) + пустая(1) + рамка(1): пункт занимает одну строку, «Сайты» (третий) на y=8
+        s, st, raw = drive(["python3", "-B", "-m", "stk"], ["\x1b[<0;10;8M", 1.0], env(), rows=24, cols=44)
         self.assertIn("Сайты", s.split("\n")[0])
 
     def test_footer_tap_is_keypress(self):

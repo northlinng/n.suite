@@ -60,6 +60,9 @@ def ensure(dirs: List[str], log: Callable[[str], None] = print) -> str:
     local = local_checkout()
     if local:
         missing = [d for d in dirs if not os.path.isdir(os.path.join(local, d))]
+        if missing and os.path.isfile(os.path.join(local, ".git", "info", "sparse-checkout")):
+            _git(["sparse-checkout", "add"] + missing, cwd=local)      # частичный клон (get.sh): докачиваем
+            missing = [d for d in dirs if not os.path.isdir(os.path.join(local, d))]
         if missing:
             raise SourceError(f"В {local} нет каталогов: {', '.join(missing)}")
         return local

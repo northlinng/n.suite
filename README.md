@@ -36,7 +36,7 @@ config and one installer. There are **no external Python packages** — only the
 | Program | What it does | Version |
 |---|---|---|
 | **n.proxy** | Shared HTTP/HTTPS proxy library for network modules | 1.0.1 |
-| **n.ui** | Shared library: terminal UI, suite manifest, shared config | 1.2.0 |
+| **n.ui** | Shared library: terminal UI, suite manifest, shared config | 1.4.0 |
 | **n.core** (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.2.0 |
 | **n.exp** (`nexp`) | Terminal file manager: browse, copy, move, trash, archives, permissions; touch-friendly | 1.2.0 |
 | **n.panel** (`npanel`) | Web control panel for the server (dark n.ui theme by default, XP/98 themes optional): files, services, processes, users, network, logs | 1.1.0 |
@@ -70,6 +70,15 @@ Options for `install`/`update`: `-o mail:no-service` (terminal client only, no w
 previous release if its self-test fails. Running an installer again is an update; configuration is kept.
 
 ## Managing the suite (`nsuite`)
+
+New server: the setup wizard picks programs, options and basics (ufw, fail2ban, security updates, swap, hostname,
+timezone). Answers can be saved and replayed:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Oxiety/n.suite/main/get.sh | sudo bash
+sudo nsuite setup --config /root/nsuite-setup.json --dry-run   # show the plan
+sudo nsuite setup --config /root/nsuite-setup.json -y          # apply without questions
+```
 
 After installation the `nsuite` command is available:
 
@@ -494,8 +503,8 @@ drift is caught immediately. Every change ships with a changelog entry and a ver
 | Программа | Что делает | Версия |
 |---|---|---|
 | **n.proxy** | Общая библиотека HTTP/HTTPS-прокси для сетевых модулей | 1.0.1 |
-| **n.ui** | Общая библиотека: терминальный интерфейс, манифест набора, общий конфиг | 1.2.0 |
-| **n.core** (`nsuite`) | Менеджер набора: установка, обновление, удаление, статус, проверка зависимостей, справка `nhelp` | 1.1.0 |
+| **n.ui** | Общая библиотека: терминальный интерфейс, манифест набора, общий конфиг | 1.4.0 |
+| **n.core** (`nsuite`) | Менеджер набора: установка, обновление, удаление, статус, проверка зависимостей, справка `nhelp` | 1.2.0 |
 | **n.exp** (`nexp`) | Файловый менеджер в терминале: просмотр, копирование, перенос, корзина, архивы, права; удобен с телефона | 1.1.0 |
 | **n.panel** (`npanel`) | Веб-панель управления сервером (фирменная тёмная тема n.ui, есть XP/98): файлы, службы, процессы, пользователи, сеть, журналы | 1.1.0 |
 | **n.stk** (VPS STK 2) | Пульт управления сервером: nginx, службы, порты, бэкапы, файрвол, пользователи и SSH, диагностика | 2.5.0 |
@@ -526,6 +535,17 @@ curl -fsSL https://raw.githubusercontent.com/Oxiety/n.suite/main/get.sh | sudo b
 Опции `install`/`update`: `-o mail:no-service` (только терминальный клиент, без веб-службы), `-y` (без вопросов),
 `--dry-run` (только показать план). Установщик останавливается на первой ошибке, а установщик каждой программы откатывает
 её на прошлую версию, если самопроверка не прошла. Повторный запуск = обновление, конфиги сохраняются.
+
+## Настройка нового сервера
+
+Мастер выбирает программы, их опции и базовые параметры (ufw, fail2ban, обновления безопасности, подкачка, имя,
+часовой пояс). Ответы можно сохранить и повторить на другом сервере:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Oxiety/n.suite/main/get.sh | sudo bash
+sudo nsuite setup --config /root/nsuite-setup.json --dry-run   # показать план
+sudo nsuite setup --config /root/nsuite-setup.json -y          # выполнить без вопросов
+```
 
 ## Управление набором (`nsuite`)
 

@@ -8,11 +8,13 @@ from typing import List, Optional
 
 from nui import suite
 
-from . import PRODUCT, __version__, deps, installer, nhelp
+from . import PRODUCT, __version__, deps, installer, nhelp, setup
 
 HELP = f"""{PRODUCT} {__version__} — менеджер набора программ
 
   nsuite                      интерактивный выбор программ (в терминале)
+  nsuite setup                мастер настройки нового сервера
+  nsuite setup --config ФАЙЛ  повторить сохранённую настройку (-y без вопросов, --dry-run только план)
   nsuite status               что установлено и какие версии
   nsuite list                 что входит в набор
   nsuite install mail bots    поставить выбранные (зависимости подтянутся сами)
@@ -183,6 +185,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     if argv and argv[0] in ("-h", "--help", "help"):
         print(HELP)
         return 0
+    if argv and argv[0] == "setup":
+        return setup.main(argv[1:])
     if argv and argv[0] == "nhelp":
         return nhelp.main(argv[1:])
     if argv and argv[0] in ("-V", "--version", "version"):
