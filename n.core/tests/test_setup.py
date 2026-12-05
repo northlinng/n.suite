@@ -49,6 +49,20 @@ class SetupTests(unittest.TestCase):
         finally:
             os.environ.clear(); os.environ.update(old)
 
+    def test_release_lookup_and_no_downgrade(self):
+        import io, urllib.error
+        from unittest import mock
+        from nsuite import installer, sources
+        self.assertLess(installer._ver("1.9.0"), installer._ver("1.10.0"))
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(b'{"tag_name": "v1.2.3"}')):
+            self.assertEqual(sources.latest_release(), "v1.2.3")
+        gone = urllib.error.HTTPError("u", 404, "no", {}, None)
+        with mock.patch("urllib.request.urlopen", side_effect=gone):
+            self.assertIsNone(sources.latest_release(lambda s: None))
+        with mock.patch("urllib.request.urlopen", side_effect=OSError("offline")):
+            with self.assertRaises(sources.SourceError):
+                sources.latest_release()
+
 
 if __name__ == "__main__":
     unittest.main()

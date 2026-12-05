@@ -21,14 +21,14 @@ def repo_root() -> str:
     return sources.current_root()
 
 
-def prepare(selected: List[str], log: Callable[[str], None] = print) -> str:
+def prepare(selected: List[str], log: Callable[[str], None] = print, release: bool = False) -> str:
     """Убеждается, что исходники выбранных программ есть на диске (при необходимости докачивает)."""
     comps = suite.components()
     for c in selected:
         if c not in comps:
             raise PlanError(f"Неизвестная программа: {c} (есть: {', '.join(comps)})")
     try:
-        return sources.ensure(needed_dirs(selected), log)
+        return sources.ensure(needed_dirs(selected), log, release=release)
     except sources.SourceError as exc:
         raise PlanError(str(exc)) from exc
 
@@ -93,10 +93,14 @@ def make_plan(selected: List[str], options: Optional[List[str]] = None, repo: Op
         if not os.path.isfile(os.path.join(src_dir, "install.sh")):
             plan.append(Step(cid, c["title"], "missing", src, cur, []))
             continue
-        if only_changed and cur and cur == src:
+        if only_changed and cur and _ver(src) <= _ver(cur):      # обновление никогда не понижает версию
             continue
         plan.append(Step(cid, c["title"], "update" if cur else "install", src, cur, _option_args(cid, options or [])))
     return plan
+
+
+def _ver(v: str) -> tuple:
+    return tuple(int(x) for x in v.split(".") if x.isdigit())
 
 
 def needed_dirs(selected: List[str]) -> List[str]:

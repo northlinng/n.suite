@@ -20,7 +20,7 @@ HELP = f"""{PRODUCT} {__version__} — менеджер набора прогр�
   nsuite list                 что входит в набор
   nsuite install mail bots    поставить выбранные (зависимости подтянутся сами)
   nsuite install --all        поставить всё
-  nsuite update [программы]   обновить установленные, у которых версия в репозитории новее
+  nsuite update [программы]   обновить до последнего релиза (--main: из свежей ветки main)
   nsuite remove mail [--purge]
   nsuite doctor [--fix] [-y]  проверить зависимости программ; --fix доустанавливает недостающее
   nhelp [программа]           краткая справка по всем командам набора
@@ -73,9 +73,9 @@ def cmd_list() -> int:
     return 0
 
 
-def _do_install(ids: List[str], options: List[str], yes: bool, dry: bool, only_changed: bool = False) -> int:
+def _do_install(ids: List[str], options: List[str], yes: bool, dry: bool, only_changed: bool = False, release: bool = False) -> int:
     try:
-        repo = installer.prepare(ids)
+        repo = installer.prepare(ids, release=release)
         plan = installer.make_plan(ids, options, repo=repo, only_changed=only_changed)
     except installer.PlanError as exc:
         print(f"Ошибка: {exc}", file=sys.stderr)
@@ -224,6 +224,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--purge", action="store_true")
     ap.add_argument("--fix", action="store_true")
+    ap.add_argument("--main", action="store_true")
     try:
         a = ap.parse_args(rest)
     except SystemExit:
@@ -252,7 +253,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if cmd == "update":
         installed = [k for k, s in suite.detect(False).items() if s.installed and k in apps]
         ids = a.ids or installed
-        return _do_install(ids, a.option, a.yes, a.dry_run, only_changed=True)
+        return _do_install(ids, a.option, a.yes, a.dry_run, only_changed=True, release=not a.main)
     if cmd == "remove":
         if not a.ids:
             print("Что удалять? Например: nsuite remove mail", file=sys.stderr)

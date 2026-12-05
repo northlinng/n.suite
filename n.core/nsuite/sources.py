@@ -6,9 +6,13 @@
 """
 from __future__ import annotations
 
+import json
 import os
+import re
 import shutil
 import subprocess
+import urllib.error
+import urllib.request
 from typing import Callable, List, Optional
 
 from nui import suite
@@ -55,7 +59,29 @@ def _git(args: List[str], cwd: Optional[str] = None) -> None:
                           else f"git {' '.join(args[:2])}: код {r.returncode}")
 
 
-def ensure(dirs: List[str], log: Callable[[str], None] = print) -> str:
+def latest_release(log: Callable[[str], None] = print) -> Optional[str]:
+    """Тег последнего релиза на GitHub. None: релизов нет или источник не GitHub (тогда берётся ветка main).
+    Сбой связи — ошибка: молча подменять релиз свежей веткой нельзя."""
+    m = re.fullmatch(r"https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?/?", url())
+    if not m:
+        return None
+    api = f"https://api.github.com/repos/{m.group(1)}/{m.group(2)}/releases/latest"
+    try:
+        with urllib.request.urlopen(api, timeout=15) as r:
+            tag = str(json.load(r).get("tag_name", ""))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            log("Релизов пока нет: беру ветку main.")
+            return None
+        raise SourceError(f"GitHub не отдал список релизов (код {exc.code}). Обновить из main: nsuite update --main") from exc
+    except (OSError, ValueError) as exc:
+        raise SourceError(f"Не удалось узнать последний релиз: {exc}. Обновить из main: nsuite update --main") from exc
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+        raise SourceError(f"Неожиданный тег релиза: {tag!r}")
+    return tag
+
+
+def ensure(dirs: List[str], log: Callable[[str], None] = print, release: bool = False) -> str:
     """Гарантирует, что каталоги dirs есть на диске; возвращает корень исходников."""
     local = local_checkout()
     if local:
@@ -68,12 +94,18 @@ def ensure(dirs: List[str], log: Callable[[str], None] = print) -> str:
         return local
     cache = cache_dir()
     os.makedirs(os.path.dirname(cache), exist_ok=True)
-    if not os.path.isdir(os.path.join(cache, ".git")):
+    tag = latest_release(log) if release else None
+    fresh = not os.path.isdir(os.path.join(cache, ".git"))
+    if fresh:
         log(f"Загружаю только нужное из {url()} …")
         if os.path.exists(cache):
             shutil.rmtree(cache)
         _git(["clone", "--depth", "1", "--filter=blob:none", "--sparse", url(), cache])
-    else:
+    if tag:
+        log(f"Релиз {tag}")
+        _git(["fetch", "--depth", "1", "origin", f"refs/tags/{tag}"], cwd=cache)
+        _git(["reset", "--hard", "FETCH_HEAD"], cwd=cache)
+    elif not fresh:
         log("Обновляю кэш исходников …")
         _git(["fetch", "--depth", "1", "origin"], cwd=cache)
         _git(["reset", "--hard", "FETCH_HEAD"], cwd=cache)

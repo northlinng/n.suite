@@ -37,7 +37,7 @@ config and one installer. There are **no external Python packages** — only the
 |---|---|---|
 | **n.proxy** | Shared HTTP/HTTPS proxy library for network modules | 1.0.1 |
 | **n.ui** | Shared library: terminal UI, suite manifest, shared config | 1.4.3 |
-| **n.core** (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.3.0 |
+| **n.core** (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.4.0 |
 | **n.exp** (`nexp`) | Terminal file manager: browse, copy, move, trash, archives, permissions; touch-friendly | 1.2.0 |
 | **n.panel** (`npanel`) | Web control panel for the server (dark n.ui theme by default, XP/98 themes optional): files, services, processes, users, network, logs | 1.1.0 |
 | **n.stk** (VPS STK 2) | Server control panel: nginx, services, ports, backups, firewall, users & SSH, diagnostics | 2.5.1 |
@@ -504,7 +504,7 @@ drift is caught immediately. Every change ships with a changelog entry and a ver
 |---|---|---|
 | **n.proxy** | Общая библиотека HTTP/HTTPS-прокси для сетевых модулей | 1.0.1 |
 | **n.ui** | Общая библиотека: терминальный интерфейс, манифест набора, общий конфиг | 1.4.3 |
-| **n.core** (`nsuite`) | Менеджер набора: установка, обновление, удаление, статус, проверка зависимостей, справка `nhelp` | 1.3.0 |
+| **n.core** (`nsuite`) | Менеджер набора: установка, обновление, удаление, статус, проверка зависимостей, справка `nhelp` | 1.4.0 |
 | **n.exp** (`nexp`) | Файловый менеджер в терминале: просмотр, копирование, перенос, корзина, архивы, права; удобен с телефона | 1.1.0 |
 | **n.panel** (`npanel`) | Веб-панель управления сервером (фирменная тёмная тема n.ui, есть XP/98): файлы, службы, процессы, пользователи, сеть, журналы | 1.1.0 |
 | **n.stk** (VPS STK 2) | Пульт управления сервером: nginx, службы, порты, бэкапы, файрвол, пользователи и SSH, диагностика | 2.5.1 |
