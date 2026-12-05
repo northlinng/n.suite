@@ -11,7 +11,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional
 
-from nui import suite
+from nui import events, suite
 
 from . import sources
 
@@ -125,9 +125,11 @@ def run_plan(plan: List[Step], repo: Optional[str] = None, log: Callable[[str], 
         env = dict(os.environ, NSUITE_YES="1") if yes else None
         r = subprocess.run(["bash", script] + s.args, cwd=os.path.dirname(script), env=env)
         if r.returncode != 0:
+            events.emit("n.suite", f"{s.title}: установка {s.src_version} завершилась с ошибкой", level="warn")
             log(f"✗ {s.title}: установщик завершился с ошибкой ({r.returncode}). Остальное не трогаю.")
             return False
         suite.register(s.id, s.src_version)
+        events.emit("n.suite", f"{s.title}: {'обновлена до' if s.action == 'update' else 'установлена'} {s.src_version}")
     return True
 
 

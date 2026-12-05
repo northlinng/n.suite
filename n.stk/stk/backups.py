@@ -8,7 +8,7 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from . import core
-from nui import term as ui
+from nui import events, term as ui
 from .core import P, run
 from nui.term import Act, C, Col, Term, confirm, list_view, message, pager, prompt_text, spinner, st, menu
 
@@ -22,6 +22,16 @@ def _safe_name(s: str) -> str:
 
 
 def create(profile: str, log=lambda s: None) -> Tuple[bool, str]:
+    """Резервная копия с событием для Сторожа об успехе или ошибке."""
+    ok, msg = _create(profile, log)
+    if ok:
+        events.emit("STK", f"Резервная копия «{profile}» создана: {os.path.basename(msg)}")
+    else:
+        events.emit("STK", f"Резервная копия «{profile}» не создана: {msg}", level="warn")
+    return ok, msg
+
+
+def _create(profile: str, log) -> Tuple[bool, str]:
     """Создаёт архив профиля. Служба останавливается на время копирования и ВСЕГДА запускается обратно."""
     pr = profiles().get(profile)
     if not pr:

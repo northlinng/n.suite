@@ -210,6 +210,24 @@ class T(unittest.TestCase):
         self.assertEqual(len([x for x in sent("sendMessage") if "диск" in x["text"].lower()]), 1)
 
 
+    def test_sentinel_delivers_suite_events_once(self):
+        from nui import events
+        os.environ["NSUITE_EVENTS"] = tempfile.mkdtemp()
+        try:
+            b = mk(sentinel.Sentinel, "sentinel")
+            events.emit("STK", "копия <готова>")
+            b.deliver_events(); b.deliver_events()
+            texts = [x["text"] for x in sent("sendMessage")]
+            self.assertEqual(len(texts), 1)
+            self.assertIn("&lt;готова&gt;", texts[0])
+            self.assertEqual(events.queue_size(), 0)
+            events.emit("STK", "ещё")
+            b.say = lambda *a, **k: None                       # Telegram недоступен: событие не теряется
+            b.deliver_events()
+            self.assertEqual(events.queue_size(), 1)
+        finally:
+            del os.environ["NSUITE_EVENTS"]
+
     # — Сторож: перезапуск —
     def test_restart_acl_cli_and_rule(self):
         from nbots import restart_acl as ra

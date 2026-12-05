@@ -106,7 +106,15 @@ cat > "$UNITDIR/n-bot@sentinel.service.d/groups.conf" <<DROP
 $MARK
 [Service]
 SupplementaryGroups=adm systemd-journal
+ReadWritePaths=-/var/lib/n-suite/events
 DROP
+# Очередь событий набора: пишут программы (root), читает и разбирает Сторож
+EVENTS="$DEST/var/lib/n-suite/events"
+mkdir -p "$EVENTS/queue" "$EVENTS/log" "$EVENTS/state"
+if [ -z "$DEST" ]; then chgrp -R nbots "$EVENTS"; fi
+chmod 755 "$DEST/var/lib/n-suite"
+chmod 2770 "$EVENTS" "$EVENTS/queue" "$EVENTS/log" "$EVENTS/state"
+
 [ -z "$DEST" ] && command -v systemctl >/dev/null && systemctl daemon-reload
 # Обновление должно подхватываться само: уже запущенные боты перезапускаем на новой версии (остановленные не трогаем).
 if [ -z "$DEST" ] && command -v systemctl >/dev/null; then

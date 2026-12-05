@@ -14,6 +14,8 @@ import ssl
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from nui import events
+
 from ..bot import Bot
 from .. import deps, restart_acl
 from ..core import run
@@ -790,7 +792,21 @@ class Sentinel(Bot):
                     self.tell(self.v("a.services_ok", u=esc(u.replace(".service", ""))))
             self.prev_failed = failed
         self.watch_logins()
+        self.deliver_events()
         self.maybe_digest()
+
+    # — события других программ набора (nui.events) —
+    def deliver_events(self) -> None:
+        """Событие считается отправленным, только если его получил хотя бы один владелец; иначе останется в очереди."""
+        if not self.owners():
+            return
+        marks = {"info": "ℹ️", "warn": "⚠️", "crit": "🚨"}
+        for e in events.pending(10):
+            text = f"{marks.get(e.get('level'), 'ℹ️')} <b>{esc(str(e.get('source', 'n.suite')))}</b>: {esc(str(e['text']))}"
+            silent = self.quiet_now() and e.get("level") != "crit"
+            if not [uid for uid in self.owners() if self.say(uid, text, silent=silent) is not None]:
+                return
+            events.done(e)
 
     # — входы по SSH —
     def watch_logins(self) -> None:

@@ -60,6 +60,7 @@ def emit(source: str, text: str, level: str = "info", key: str = "", every: int 
         tmp = os.path.join(q, "." + name)
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump({"ts": time.time(), "source": str(source)[:40], "level": level, "key": key[:80], "text": text}, f, ensure_ascii=False)
+        os.chmod(tmp, 0o640)       # читает Сторож (группа nbots); umask пишущей программы не должен мешать
         os.replace(tmp, os.path.join(q, name))
         return True
     except OSError:
