@@ -43,16 +43,21 @@ def list_units(q: dict) -> Dict[str, Any]:
 
 def timers(q: dict) -> Dict[str, Any]:
     rc, out, _ = run(["systemctl", "list-timers", "--all", "--no-legend", "--no-pager", "--plain"], 15)
+    return {"timers": parse_timers(out)}
+
+
+def parse_timers(out: str) -> List[Dict[str, str]]:
+    """Разбор `systemctl list-timers --plain`. Без регулярных выражений с возвратами: формат у версий systemd разный."""
     rows = []
     for ln in out.splitlines():
-        m = re.match(r"^(.*?)\s{2,}(.*?)\s{2,}(.*?)\s{2,}(.*?)\s+(\S+\.timer)\s+(\S+)\s*$", ln.strip())
-        if m:
-            rows.append({"next": m.group(1), "left": m.group(2), "last": m.group(3), "passed": m.group(4), "unit": m.group(5), "activates": m.group(6)})
-        else:
-            f = ln.split()
-            if len(f) >= 2 and f[-2].endswith(".timer"):
-                rows.append({"next": "", "left": "", "last": "", "passed": "", "unit": f[-2], "activates": f[-1]})
-    return {"timers": rows}
+        pair = ln.strip().rsplit(None, 2)
+        if len(pair) < 2 or not pair[-2].endswith(".timer"):
+            continue
+        times = pair[0] if len(pair) == 3 else ""
+        cols = (re.split(r"\s{2,}", times) + ["", "", "", ""])[:4] if times else ["", "", "", ""]
+        rows.append({"next": cols[0], "left": cols[1], "last": cols[2], "passed": cols[3], "unit": pair[-2], "activates": pair[-1]})
+    return rows
+
 
 
 def show(q: dict) -> Dict[str, Any]:

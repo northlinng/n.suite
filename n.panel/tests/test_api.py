@@ -267,8 +267,23 @@ class MiscApiTests(Base):
         for path in ("/api/users/list", "/api/net/ports", "/api/net/interfaces", "/api/net/ufw", "/api/services/list",
                      "/api/services/timers", "/api/cron/overview", "/api/soft/nginx", "/api/logs/files", "/api/panel/settings",
                      "/api/logs/journal?lines=20", "/api/net/connections", "/api/files/trash"):
-            code, d, _ = self.call(path)
+            started = time.time()
+            try:
+                code, d, _ = self.call(path)
+            except OSError as exc:
+                self.fail(f"{path}: нет ответа за {time.time() - started:.0f} с ({exc})")
             self.assertIn(code, (200, 403, 501), f"{path}: {code} {d}")
+
+    def test_timers_parser_is_linear_and_handles_both_formats(self):
+        from npanel import services
+        new = "Mon 2026-12-07 00:00:00 UTC  3h left  Sun 2026-12-06 00:00:00 UTC  20h ago  apt-daily.timer  apt-daily.service"
+        old = "Mon 2026-12-07 00:00:00 UTC 3h left Sun 2026-12-06 00:00:00 UTC 20h ago apt-daily.timer apt-daily.service"
+        rows = services.parse_timers(new + "\n" + old + "\nмусор без юнита")
+        self.assertEqual([r["unit"] for r in rows], ["apt-daily.timer"] * 2)
+        self.assertEqual(rows[0]["left"], "3h left")
+        started = time.time()
+        services.parse_timers(("a " * 5000) + "x.timer y.service")
+        self.assertLess(time.time() - started, 1.0)
 
     def test_cron_validation(self):
         code, d, _ = self.call("/api/cron/save", {"user": "root", "text": "this is not cron"})

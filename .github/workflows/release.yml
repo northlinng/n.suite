@@ -20,6 +20,11 @@ jobs:
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
           [[ "$TAG" == "v$(tr -d '[:space:]' < VERSION)" ]]
+      - name: Окружение как на сервере
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pil openssh-server ufw
+          sudo ssh-keygen -A
       - run: tools/run_tests.sh
       - run: python3 -B tools/build_release.py "$TAG" dist
       - run: gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "n.suite $TAG" --generate-notes
