@@ -149,7 +149,7 @@ def _reload_ssh() -> Tuple[bool, str]:
 
 
 def _sshd_test() -> Tuple[bool, str]:
-    if not core.have("sshd"):
+    if core.ROOT or not core.have("sshd"):        # в тестовом корне настоящий конфиг системы не проверяем
         return True, ""
     r = run(["sshd", "-t"], timeout=15)
     return r.ok, r.text
