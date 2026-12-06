@@ -79,7 +79,10 @@ def ufw_status(q: dict) -> Dict[str, Any]:
     if rc == 127:
         return {"installed": False}
     if rc != 0:
-        raise ApiError((err or out).strip() or "ufw вернул ошибку", 500)
+        msg = (err or out).strip()
+        if "root" in msg:
+            raise ApiError("Для просмотра файрвола панели нужны права root.", 403)
+        raise ApiError(msg or "ufw вернул ошибку", 500)
     active = "Status: active" in out
     rules = []
     for ln in out.splitlines():

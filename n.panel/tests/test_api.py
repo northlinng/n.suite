@@ -268,7 +268,7 @@ class MiscApiTests(Base):
                      "/api/services/timers", "/api/cron/overview", "/api/soft/nginx", "/api/logs/files", "/api/panel/settings",
                      "/api/logs/journal?lines=20", "/api/net/connections", "/api/files/trash"):
             code, d, _ = self.call(path)
-            self.assertIn(code, (200, 501), f"{path}: {code} {d}")
+            self.assertIn(code, (200, 403, 501), f"{path}: {code} {d}")
 
     def test_cron_validation(self):
         code, d, _ = self.call("/api/cron/save", {"user": "root", "text": "this is not cron"})
