@@ -131,9 +131,8 @@ if [[ "$TLS_ON" == "1" ]]; then
 fi
 if [[ $NEW_CONFIG -eq 1 && -z "$("$BIN/npanel" keys "$("$BIN/npanel" users | head -n1)" 2>/dev/null)" ]]; then
   FIRST="$("$BIN/npanel" users | head -n1)"
-  for ak in /root/.ssh/authorized_keys; do
-    [[ -f "$ak" ]] && "$BIN/npanel" addkey "$FIRST" --from-authorized "$ak" >/dev/null 2>&1 || true
-  done
+  ak=/root/.ssh/authorized_keys
+  [[ -f "$ak" ]] && "$BIN/npanel" addkey "$FIRST" --from-authorized "$ak" >/dev/null 2>&1 || true
   if [[ -n "$("$BIN/npanel" keys "$FIRST" 2>/dev/null)" ]]; then
     KEYS_IMPORTED=1
     "$BIN/npanel" password off >/dev/null
