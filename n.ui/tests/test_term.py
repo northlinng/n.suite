@@ -80,5 +80,48 @@ class NarrowDesktopTests(unittest.TestCase):
             ui.MODE = old
 
 
+class _Fake:
+    crumbs: list = []
+
+    def __init__(self, w, h):
+        self.w, self.h, self.hit = w, h, []
+
+    def size(self):
+        return (self.w, self.h)
+
+
+class StyleTests(unittest.TestCase):
+    def setUp(self):
+        self.old = ui.COLOR, ui.UNICODE
+        ui.COLOR = True
+
+    def tearDown(self):
+        ui.COLOR, ui.UNICODE = self.old
+
+    def test_window_keeps_exact_width(self):
+        for width in (30, 52, 100):
+            for line in ui.box(["текст", ui.st("цвет", ui.C.ok)], width, title="Заголовок"):
+                self.assertEqual(ui.vlen(line), width)
+
+    def test_long_title_is_not_pushed_out_by_buttons(self):
+        top = ui.ANSI_RE.sub("", ui.box([], 30, title="Пользователи и группы")[0])
+        self.assertIn("Пользователи и группы", top)
+        self.assertEqual(ui.vlen(top), 30)
+
+    def test_dock_tap_zones_match_what_is_drawn(self):
+        for w in (36, 53, 120):
+            term = _Fake(w, 30)
+            lines = ui.frame(term, [], [("Enter", "открыть"), ("C", "Копировать"), ("Esc", "назад")])
+            self.assertTrue(term.hit)
+            for row, x0, x1, token in term.hit:
+                part = ui.ANSI_RE.sub("", lines[row - 1])[x0:x1]
+                self.assertIn(token.lower(), part.lower(), (w, part))
+
+    def test_screen_height_is_unchanged(self):
+        for sheet in ("", "Список"):
+            lines = ui.frame(_Fake(90, 24), ["a"] * 40, [("Esc", "назад")], ("ok", "готово"), sheet=sheet)
+            self.assertEqual(len(lines), 24)
+
+
 if __name__ == "__main__":
     unittest.main()

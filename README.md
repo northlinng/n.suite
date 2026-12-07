@@ -28,7 +28,7 @@ library is used.
 | Program | What it does | Version | Build | Previous number |
 |---|---|---|---|---|
 | [n.proxy](n.proxy/README.md) | Shared HTTP/HTTPS proxy library for network modules | 1.0 | 10 | 1.0.1 |
-| [n.ui](n.ui/README.md) | Shared library: terminal UI, suite manifest, shared config | 1.0 | 14 | 1.4.3 |
+| [n.ui](n.ui/README.md) | Shared library: terminal UI, suite manifest, shared config | 1.0 | 15 | 1.4.3 |
 | [n.core](n.core/README.md) (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.0 | 14 | 1.4.0 |
 | [n.exp](n.exp/README.md) (`nexp`) | Terminal file manager: browse, copy, move, trash, archives, permissions; touch-friendly | 1.0 | 10 | 1.0.0 |
 | [n.panel](n.panel/README.md) (`npanel`) | Web control panel for the server: files, services, processes, users, network, logs | 1.0 | 13 | 1.3.3 |

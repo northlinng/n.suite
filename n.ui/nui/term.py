@@ -119,13 +119,23 @@ class C:
     bad = (255, 107, 140)
     warn = (255, 159, 128)
     border = (84, 78, 150)
-    selbg = (45, 38, 110)
+    selbg = (92, 72, 196)
     badge = (139, 109, 255)
     black = (12, 10, 30)
     white = (255, 255, 255)
+    win = (22, 18, 44)        # фон окна
+    panel = (36, 30, 72)      # верхняя панель и док
+    wall_top = (10, 8, 26)    # обои: сверху вниз
+    wall_bottom = (62, 36, 118)
+
+
+# Поверхности в режиме 256 цветов: общий пересчёт даёт серые или слишком яркие тона.
+_SURFACES_256 = {C.selbg: 61, C.win: 234, C.panel: 236}
 
 
 def _to256(rgb: Tuple[int, int, int]) -> int:
+    if rgb in _SURFACES_256:
+        return _SURFACES_256[rgb]
     r, g, b = rgb
     if abs(r - g) < 10 and abs(g - b) < 10:
         gray = round((r + g + b) / 3)
@@ -162,6 +172,27 @@ def st(text: str, fg: Optional[Tuple[int, int, int]] = None, bg: Optional[Tuple[
     if bg:
         pre += _esc(bg, True)
     return pre + text + RESET if pre else text
+
+
+def on(bg: Tuple[int, int, int], text: str) -> str:
+    """Кладёт строку на фон: фон сохраняется и после внутренних сбросов стиля."""
+    if not COLOR or text == "":
+        return text
+    code = _esc(bg, True)
+    return code + text.replace(RESET, RESET + code) + RESET
+
+
+def wallpaper_on() -> bool:
+    """Обои рисуются при цветном выводе; отключаются NUI_WALLPAPER=off или ui.wallpaper = false."""
+    if not COLOR or _env("WALLPAPER").lower() in ("off", "0", "no"):
+        return False
+    return bool(_ui_cfg().get("wallpaper", True))
+
+
+def wall_color(row: int, height: int) -> Tuple[int, int, int]:
+    if not TRUECOLOR:
+        return (0, 0, 95)  # в 256 цветах градиент распадается на грубые полосы
+    return lerp(C.wall_top, C.wall_bottom, row / max(height - 1, 1))
 
 
 def lerp(c1: Tuple[int, int, int], c2: Tuple[int, int, int], t: float) -> Tuple[int, int, int]:
@@ -303,21 +334,31 @@ def wrap_ansi(s: str, w: int) -> List[str]:
 
 # ───────────────────────── примитивы ─────────────────────────
 
+def lights() -> str:
+    """Три «кнопки окна» в фирменных цветах."""
+    return " ".join(st(G["dot"], c) for c in (C.bad, C.warn, C.ok))
+
+
 def box(lines: Sequence[str], width: int, title: str = "", height: Optional[int] = None,
         color=C.border, title_color=C.acc) -> List[str]:
     width = max(width, 6)
     inner = width - 2
     t = f" {title} " if title else ""
-    top = st(G["tl"] + G["h"], color) + st(t, title_color, bold=True) + st(
-        G["h"] * max(inner - 1 - vlen(t), 0) + G["tr"], color)
+    # кнопки окна показываются, только если не мешают заголовку; он по возможности стоит по центру
+    deco = f" {lights()} " if COLOR and UNICODE and inner >= vlen(t) + 9 else ""
+    used = vlen(deco)
+    left = max((inner - vlen(t)) // 2 - used - 1, 0) if deco else 0
+    fill = max(inner - 1 - used - left - vlen(t), 0)
+    top = (st(G["tl"] + G["h"], color) + deco + st(G["h"] * left, color) + st(t, title_color, bold=True) +
+           st(G["h"] * fill + G["tr"], color))
     body = list(lines)
     if height is not None:
         body = body[: max(height - 2, 0)]
         body += [""] * (height - 2 - len(body))
-    out = [top]
+    out = [on(C.win, top)]
     for ln in body:
-        out.append(st(G["v"], color) + " " + pad(ln, inner - 2) + " " + st(G["v"], color))
-    out.append(st(G["bl"] + G["h"] * inner + G["br"], color))
+        out.append(on(C.win, st(G["v"], color) + " " + pad(ln, inner - 2) + " " + st(G["v"], color)))
+    out.append(on(C.win, st(G["bl"] + G["h"] * inner + G["br"], color)))
     return out
 
 
@@ -518,9 +559,14 @@ class Term:
         self._sync_mouse()
         w, h = self.size()
         buf = ["\x1b[H"]
+        paint = wallpaper_on()
         for i in range(h):
             ln = lines[i] if i < len(lines) else ""
-            buf.append(clip(ln, w, "") + RESET + "\x1b[K")
+            ln = clip(ln, w, "")
+            if paint:
+                ln = on(wall_color(i, h), ln + " " * max(w - vlen(ln), 0))
+            # при выключенном переносе \x1b[K после полной строки стирает её последний символ
+            buf.append(ln + RESET + ("\x1b[K" if vlen(ln) < w else ""))
             if i < h - 1:
                 buf.append("\r\n")
         self._w("".join(buf))
@@ -640,8 +686,26 @@ def _hostname() -> str:
         return "vps"
 
 
+def _load_text() -> str:
+    """Загрузка и память для верхней панели; пустая строка, если /proc недоступен."""
+    try:
+        with open("/proc/loadavg", encoding="ascii") as f:
+            load = f.read().split()[0]
+        mem: Dict[str, int] = {}
+        with open("/proc/meminfo", encoding="ascii") as f:
+            for line in f:
+                key, _, value = line.partition(":")
+                mem[key] = int(value.split()[0])
+        used = 100 - mem["MemAvailable"] * 100 // mem["MemTotal"]
+    except (OSError, KeyError, ValueError, IndexError, ZeroDivisionError):
+        return ""
+    return f"LA {load}  RAM {used}%"
+
+
 def frame(term: Term, body: Sequence[str], hints: Optional[Sequence[Tuple[str, str]]] = None,
-          status: Optional[Tuple[str, str]] = None, crumbs: Optional[Sequence[str]] = None) -> List[str]:
+          status: Optional[Tuple[str, str]] = None, crumbs: Optional[Sequence[str]] = None,
+          sheet: str = "") -> List[str]:
+    """Каркас экрана. sheet задаёт заголовок окна, развёрнутого на всю область (списки, просмотр)."""
     w, h = term.size()
     comp = is_compact(w)
     cr = list(crumbs if crumbs is not None else term.crumbs)
@@ -653,37 +717,54 @@ def frame(term: Term, body: Sequence[str], hints: Optional[Sequence[Tuple[str, s
         for c in cr:
             left += st(f" {G['arrow']} ", C.faint) + st(c, C.acc)
         right = st(_hostname(), C.dim) + "  " + st(time.strftime("%H:%M"), C.acc) + " "
+        load = _load_text()
+        if load and vlen(left) + vlen(right) + len(load) + 3 <= w:
+            right = st(load, C.dim) + "  " + right
     gap = max(w - vlen(left) - vlen(right), 1)
     head = clip(left + " " * gap + right, w)
-    lines = [head, rule(w)]
     # подсказки: все показываются целиком, при нехватке места переносятся на следующую строку; каждая — тап-зона
-    rows_h = pack_hints(hints, w, comp)
+    rows_h = pack_hints(hints, w - 2, comp)
     if status:
         kind, text = status
         col, icon = {"ok": (C.ok, G["ok"]), "err": (C.bad, G["bad"]), "warn": (C.warn, G["warn"])}.get(
             kind, (C.dim, G["info"]))
-        stl = [" " + st(icon, col, bold=True) + " " + st(x, col) if i == 0 else "   " + st(x, col)
-               for i, x in enumerate(wrap(text, max(w - 5, 10))[:3])]
+        parts_s = wrap(text, max(w - 5, 10))[:3]
+        wide = max(vlen(x) for x in parts_s)
+        # уведомление отдельной плашкой
+        stl = [" " + on(C.panel, " " + (st(icon, col, bold=True) if i == 0 else " ") + " " + st(pad(x, wide), col) + " ")
+               for i, x in enumerate(parts_s)]
     else:
         stl = [""]
     avail = max(h - 2 - len(stl) - max(len(rows_h), 1), 1)
     b = list(body)[:avail]
     b += [""] * (avail - len(b))
+    second = rule(w)
+    if sheet and COLOR:
+        title = clip(sheet, max(w - 12, 1))
+        bar = (" " + lights() + "  " if UNICODE else " ") + st(title, C.acc, bold=True)
+        second = on(C.panel, pad(bar, w))
+        b = [on(C.win, pad(ln, w)) for ln in b]
+    lines = [on(C.panel, pad(head, w)) if COLOR else head, second]
     lines.extend(b)
     lines.extend(stl)
     term.hit = []
     if not rows_h:
         lines.append("")
-    for row in rows_h:
-        parts, x = [], 0
-        for k, lab in row:
-            part = st(f" {k} ", C.black, C.dim) + ((" " + st(lab, C.dim)) if lab else "")
-            parts.append(part)
+    # док: общая ширина по самой длинной строке подсказок, по центру
+    built = [[(st(f" {k} ", C.black, C.acc) + ((" " + st(lab, C.text)) if lab else ""), k) for k, lab in row]
+             for row in rows_h]
+    dock_w = max([sum(vlen(p) for p, _k in row) + 2 * (len(row) - 1) for row in built], default=0)
+    margin = max((w - dock_w - 2) // 2, 0)
+    for row in built:
+        x = margin + 1
+        for part, k in row:
             tok = _hint_token(k)
             if tok:
                 term.hit.append((len(lines) + 1, x, x + vlen(part), tok))
             x += vlen(part) + 2
-        lines.append("  ".join(parts))
+        text = "  ".join(p for p, _k in row)
+        text += " " * max(dock_w - vlen(text), 0)
+        lines.append(" " * margin + on(C.panel, " " + text + " "))
     return lines
 
 
@@ -713,7 +794,7 @@ def pack_hints(hints: Optional[Sequence[Tuple[str, str]]], w: int, comp: bool) -
 def footer_extra(term: Term, hints: Optional[Sequence[Tuple[str, str]]], status: Optional[Tuple[str, str]] = None) -> int:
     """Сколько лишних строк подвала (подсказки и статус сверх одной строки): экраны вычитают это из высоты списка."""
     w = term.size()[0]
-    n = max(len(pack_hints(hints, w, is_compact(w))) - 1, 0)
+    n = max(len(pack_hints(hints, w - 2, is_compact(w))) - 1, 0)
     if status:
         n += max(min(len(wrap(status[1], max(w - 5, 10))), 3) - 1, 0)
     return n
@@ -818,9 +899,10 @@ def menu(term: Term, title: str, items: Sequence[MenuItem], subtitle: Sequence[s
                     k = key_s if n == 0 else " "
                     dsc_l = dsc if n == 0 else ""
                     if i == idx:
-                        ln = (st(f" {G['sel']} " if n == 0 else "   ", C.acc, C.selbg) + st(f"{k} ", C.acc, C.selbg, bold=True) +
+                        ln = (st(f" {G['sel']} " if n == 0 else "   ", C.acc, C.selbg) + st(f"{k} ", C.white, C.selbg, bold=True) +
                               st(pad(lab_l, lw), C.white, C.selbg, bold=True) +
                               (st(pad(dsc_l, dw), C.text, C.selbg) if show_desc else ""))
+                        ln += st(" " * max(bw - 4 - vlen(ln), 0), None, C.selbg)
                     else:
                         ln = ("   " + st(f"{k} ", C.acc2 if not dis else C.faint, bold=True) +
                               st(pad(lab_l, lw), C.text if not dis else C.faint) +
@@ -1035,7 +1117,7 @@ def pager(term: Term, title: str, lines: Sequence[str], extra: Optional[Dict[str
         pct = 100 if len(view) <= avail else int((top + avail) / len(view) * 100)
         hints = hints_p[:-1] + [("Esc", f"назад · {pct}%")]
         with term.section(title):
-            term.render(frame(term, body, hints))
+            term.render(frame(term, body, hints, sheet=title))
         k = term.key(timeout=1.0)
         if k is None or k == "resize":
             continue
@@ -1252,7 +1334,7 @@ def list_view(term: Term, title: str, columns: Sequence[Col], load: Callable[[],
                     body.append("")
                 if dlines:
                     body.extend(box(dlines, w - 2, title="Подробности", height=dh))
-                term.render(frame(term, body, hints, status))
+                term.render(frame(term, body, hints, status, sheet=title))
             k = term.key(timeout=(refresh if refresh else 1.0))
             if k is None:
                 if refresh and time.time() - last >= refresh:
