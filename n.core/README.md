@@ -1,113 +1,100 @@
 # n.core (nsuite) 1.0 (Build 14)
 
-Менеджер набора n.suite: установка, обновление, удаление и проверка программ, мастер настройки нового сервера,
-общие настройки и справка `nhelp`. Только стандартная библиотека Python 3.10+.
+English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
-Общее описание набора: [../README.md](../README.md). Установка: [../docs/INSTALL.md](../docs/INSTALL.md).
-Устройство набора: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
+The n.suite manager: installs, updates, removes and checks applications; configures new servers; manages shared settings and provides the nhelp reference. Uses only the Python 3.10+ standard library.
 
-## Команды
+Suite overview: [../README.md](../README.md). Installation: [../docs/INSTALL.md](../docs/INSTALL.md). Architecture: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
 
-| Команда | Назначение |
+## Commands
+
+| Command | Purpose |
 |---|---|
-| `nsuite` | интерактивный выбор программ (в терминале) |
-| `nsuite setup` | мастер настройки нового сервера |
-| `nsuite setup --config ФАЙЛ` | повторить сохранённую настройку; `-y` без вопросов, `--dry-run` только план |
-| `nsuite config` | общие настройки: меню или список значений |
-| `nsuite config get КЛЮЧ` | прочитать значение |
-| `nsuite config set КЛЮЧ ЗНАЧЕНИЕ` | записать значение (требует root) |
-| `nsuite config unset КЛЮЧ` | удалить значение (требует root) |
-| `nsuite status` | установленные программы, версии и состояние служб |
-| `nsuite list` | состав набора и зависимости программ |
-| `nsuite install ПРОГРАММЫ` | установить выбранные программы; зависимости добавляются автоматически |
-| `nsuite install --all` | установить все программы |
-| `nsuite update [ПРОГРАММЫ]` | обновить установленные программы до последнего релиза |
-| `nsuite update --main` | обновить из актуальной ветки `main` |
-| `nsuite doctor [--fix] [-y]` | проверить зависимости программ; `--fix` доустанавливает недостающее через apt-get |
-| `nsuite remove ПРОГРАММА [--purge]` | удалить программу; `--purge` удаляет и настройки |
-| `nsuite --version` | версия менеджера и n.ui |
-| `nhelp [программа]` | краткая справка по командам набора |
+| nsuite | Interactive program selection |
+| nsuite setup | New-server setup wizard |
+| nsuite setup --config FILE | Replays a saved setup; use -y to skip prompts or --dry-run to show the plan only |
+| nsuite config | Shared settings menu or value list |
+| nsuite config get KEY | Reads a value |
+| nsuite config set KEY VALUE | Writes a value (requires root) |
+| nsuite config unset KEY | Removes a value (requires root) |
+| nsuite status | Installed programs, versions and service state |
+| nsuite list | Suite components and dependencies |
+| nsuite install PROGRAMS | Installs selected programs and resolves dependencies |
+| nsuite install --all | Installs every program |
+| nsuite update [PROGRAMS] | Updates installed programs to the latest release |
+| nsuite update --main | Updates from the current main branch |
+| nsuite doctor [--fix] [-y] | Checks dependencies; --fix installs missing packages through apt-get |
+| nsuite remove PROGRAM [--purge] | Removes a program; --purge also removes its configuration |
+| nsuite --version | Manager and n.ui versions |
+| nhelp [PROGRAM] | Short command reference |
 
-Общие опции `install` и `update`: `-o программа:опция` (например, `-o mail:no-service`), `-y` не запрашивать
-подтверждение, `--dry-run` показать только план. Установка, удаление и `doctor --fix` требуют прав root.
+Common install and update options: -o PROGRAM:OPTION (for example, -o mail:no-service), -y to skip confirmation and --dry-run to print the plan only.
 
-## Версии
+Installation, removal and doctor --fix require root privileges.
 
-Версия записывается как `1.0 (Build 14)`; во внутренних сравнениях и реестре используется форма `1.0+14`.
-Номер сборки определяется в `nsuite/__init__.py` (`__version__`, `__build__`). Запись нового формата считается
-новее любой записи прежнего вида `x.y.z`. `nsuite update` не понижает установленную версию.
+## Versions
 
-## Мастер настройки (`nsuite setup`)
+The displayed version format is 1.0 (Build 14); internal comparisons and the registry use 1.0+14.
 
-Мастер последовательно запрашивает набор программ, опции и параметры сервера и перед применением показывает
-план.
+The version is defined in nsuite/__init__.py using __version__ and __build__. New-format entries are considered newer than legacy x.y.z entries. nsuite update does not downgrade installed applications.
 
-Готовые наборы программ:
+## Setup wizard (nsuite setup)
 
-| Набор | Состав |
+The wizard asks which applications and options to install, collects server settings and displays a plan before applying changes.
+
+| Preset | Components |
 |---|---|
-| Минимальный | n.stk, n.exp |
-| Веб-сервер | n.stk, n.exp, n.panel |
-| Всё | n.stk, n.exp, n.mail, n.bots, n.panel |
+| Minimal | n.stk, n.exp |
+| Web server | n.stk, n.exp, n.panel |
+| Everything | n.stk, n.exp, n.mail, n.bots, n.panel |
 
-Параметры сервера (все необязательны): файрвол ufw, fail2ban, автообновления безопасности, открытие портов 80 и 443,
-имя сервера, часовой пояс, домен, администратор, файл подкачки (1-16 ГБ). Ответы проверяются по шаблонам до
-применения.
+Optional server settings include ufw, fail2ban, unattended security updates, ports 80 and 443, hostname, timezone, domain, administrator and a 1–16 GB swap file. Answers are validated before application.
 
-Ответы сохраняются в профиль в формате JSON. Путь по умолчанию, предлагаемый при сохранении:
-`/root/nsuite-setup.json`. Повторное применение: `nsuite setup --config ФАЙЛ`; неизвестные поля профиля отклоняются.
-Профиль не содержит паролей и токенов.
+Answers can be saved as a JSON profile. The suggested default path is /root/nsuite-setup.json. Reapply it with nsuite setup --config FILE. Unknown profile fields are rejected. Profiles do not contain passwords or tokens.
 
-## Общие настройки (`nsuite config`)
+## Shared configuration (nsuite config)
 
-Значения хранятся в `/etc/n-suite/config.json` и доступны всем программам набора.
+Values are stored in /etc/n-suite/config.json and are available to all suite applications.
 
-| Ключ | Значение |
+| Key | Purpose |
 |---|---|
-| `domain` | основной домен сервера |
-| `admin` | имя администратора (пользователь Linux) |
-| `notify` | `on` или `off`: рассылка событий набора через Сторож |
+| domain | Main server domain |
+| admin | Administrator's Linux username |
+| notify | on or off; controls suite event delivery through Sentinel |
 
-Значения проверяются при записи; пустое значение удаляет ключ.
+Values are validated when written. An empty value removes the key.
 
-## Источники и обновление
+## Sources and updates
 
-Источник исходников выбирается так:
+Source selection follows this order:
 
-1. Локальный клон репозитория, из которого запущен менеджер (или каталог из переменной `NSUITE_REPO`).
-2. Иначе выполняется частичная загрузка (git sparse-checkout) из репозитория, указанного в `NSUITE_URL`
-   (по умолчанию `https://github.com/northlinng/n.suite`). Кэш хранится в `/var/cache/n-suite/src` и дополняется
-   по мере необходимости.
+1. The local repository clone from which the manager was launched, or the directory set by NSUITE_REPO.
+2. Otherwise, a sparse checkout is fetched from NSUITE_URL (default: https://github.com/northlinng/n.suite). The source cache is stored in /var/cache/n-suite/src and expanded as needed.
 
-`nsuite update` определяет последний релиз GitHub и использует соответствующий тег. Если релизов нет, используется
-ветка `main`. Ошибка связи с GitHub не заменяется ветвью `main` автоматически: в этом случае выводится сообщение
-и предлагается явный запуск `nsuite update --main`. Обновляются только программы, версия которых в источнике новее
-установленной.
+nsuite update detects the latest GitHub release and uses its tag. If no releases exist, it uses main. A GitHub connection error does not silently fall back to main; run nsuite update --main explicitly if needed.
 
-## Реестр и состояние
+Only applications whose source version is newer than the installed version are updated.
 
-- `/etc/n-suite/installed.json`: реестр установленных программ (версия, время установки).
-- Фактическое состояние определяется по каталогам `/opt/<программа>/current`, поэтому программы, установленные
-  вручную, также отображаются в `nsuite status`.
-- Каждая программа устанавливается в `/opt/<программа>/releases/<версия>` с символьной ссылкой `current`.
+## Registry and installation state
 
-## События
+- /etc/n-suite/installed.json stores installed applications, versions and installation timestamps.
+- Actual state is detected through /opt/<program>/current, so manually installed programs are also listed by nsuite status.
+- Each application is installed in /opt/<program>/releases/<version>, with current pointing to the active release.
 
-Об установке, обновлении и ошибках установки менеджер сообщает в общую очередь событий n.ui; доставку в Telegram
-выполняет Сторож (n.bots). При `notify=off` события не создаются. Подробнее: [../n.ui/README.md](../n.ui/README.md).
+## Events
 
-## Переменные окружения
+The manager publishes installation, update and error events to the shared n.ui queue. Sentinel (n.bots) delivers them to Telegram. When notify=off, events are not created. See [../n.ui/README.md](../n.ui/README.md).
 
-| Переменная | Назначение |
+## Environment variables
+
+| Variable | Purpose |
 |---|---|
-| `NSUITE_URL` | адрес репозитория-источника |
-| `NSUITE_REPO` | локальный клон репозитория |
-| `NSUITE_ROOT` | префикс корня файловой системы (для тестов) |
+| NSUITE_URL | Source repository URL |
+| NSUITE_REPO | Local repository clone |
+| NSUITE_ROOT | Filesystem root prefix, primarily for tests |
 
-## Тесты
+## Tests
 
-```
-python3 -B -m unittest discover -s tests
-```
+Run from the n.core directory:
 
-Запускать из каталога `n.core`.
+    python3 -B -m unittest discover -s tests

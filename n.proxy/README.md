@@ -1,56 +1,54 @@
 # n.proxy 1.0 (Build 10)
 
-Общая библиотека HTTP/HTTPS-прокси для сетевых программ n.suite. Только стандартная библиотека Python 3.10+.
+English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
-Общее описание набора: [../README.md](../README.md). Устройство набора: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
-Установка: [../docs/INSTALL.md](../docs/INSTALL.md).
+Shared HTTP/HTTPS proxy library for n.suite network applications. Uses only the Python 3.10+ standard library.
 
-## Возможности
+Suite overview: [../README.md](../README.md). Architecture: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Installation: [../docs/INSTALL.md](../docs/INSTALL.md).
 
-- HTTP-прокси с туннелированием HTTPS (CONNECT).
-- Авторизация Basic (логин и пароль).
-- Единая конфигурация для процессов, работающих от root и от группы `nbots`.
-- Атомарная запись конфигурации с правами `640`, владелец `root:nbots`.
-- Проверка доступа к Telegram Bot API без токена.
-- SOCKS5 не поддерживается: стандартная библиотека не содержит SOCKS-клиента.
+## Features
 
-## Конфигурация
+- HTTP proxy with HTTPS tunneling through CONNECT.
+- Basic authentication with an optional username/password pair.
+- Shared configuration for processes running as root and members of the nbots group.
+- Atomic configuration writes with mode 640 and root:nbots ownership.
+- Telegram Bot API connectivity check without requiring a bot token.
+- SOCKS5 is not supported because the Python standard library does not include a SOCKS client.
 
-Файл по умолчанию: `/etc/n-suite/proxy.json`. Альтернативный путь задаётся переменной `NPROXY_CONFIG`.
+## Configuration
 
-| Поле | Значение |
+Default file: /etc/n-suite/proxy.json. Set NPROXY_CONFIG to use a different path.
+
+| Field | Value |
 |---|---|
-| `enabled` | `true` или `false`; строковое значение `"false"` не включает прокси |
-| `host` | адрес прокси без схемы и пути |
-| `port` | от 1 до 65535 |
-| `username`, `password` | необязательная пара; указывается только вместе |
+| enabled | true or false; the string "false" does not enable the proxy |
+| host | Proxy address without a scheme or path |
+| port | Integer from 1 to 65535 |
+| username, password | Optional pair; both must be provided together |
 
-Управление выполняется командой `sudo nbots proxy`. Пароль не передаётся в аргументах командной строки
-и не выводится в интерфейс.
+Manage the proxy with sudo nbots proxy. The password is not passed as a command-line argument and is not displayed in the interface.
 
-## Программный интерфейс
+## API
 
-| Объект | Назначение |
+| Object | Purpose |
 |---|---|
-| `ProxyConfig` | параметры прокси; `validate()` проверяет значения |
-| `ProxyError` | ошибка конфигурации или соединения |
-| `load_config(path=None)` | читает конфигурацию; при отсутствии файла возвращает отключённый прокси |
-| `save_config(config, path=None)` | проверяет и атомарно записывает конфигурацию |
-| `build_opener(config=None)` | возвращает `urllib`-opener с учётом настроек прокси |
-| `test_proxy(config=None, timeout=15)` | проверяет доступ к Telegram через прокси |
+| ProxyConfig | Proxy settings; validate() checks the values |
+| ProxyError | Configuration or connection error |
+| load_config(path=None) | Loads configuration; returns a disabled proxy if the file is missing |
+| save_config(config, path=None) | Validates and atomically writes configuration |
+| build_opener(config=None) | Returns a urllib opener configured for the proxy |
+| test_proxy(config=None, timeout=15) | Tests Telegram connectivity through the proxy |
 
-```python
-from nproxy import build_opener
+Example:
 
-opener = build_opener()
-with opener.open("https://api.telegram.org", timeout=15) as response:
-    print(response.status)
-```
+    from nproxy import build_opener
 
-## Тесты
+    opener = build_opener()
+    with opener.open("https://api.telegram.org", timeout=15) as response:
+        print(response.status)
 
-```
-python3 -B -m unittest discover -s tests
-```
+## Tests
 
-Запускать из каталога `n.proxy`.
+Run from the n.proxy directory:
+
+    python3 -B -m unittest discover -s tests

@@ -1,10 +1,20 @@
+<p align="center"><img src="banner.svg" alt="n.suite project banner" width="100%"></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-8686fe?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Platform-Ubuntu-ae86fe?style=flat-square&logo=ubuntu&logoColor=white" alt="Ubuntu">
+  <img src="https://img.shields.io/badge/Dependencies-Standard%20Library-86aefe?style=flat-square" alt="Standard library">
+</p>
+
 # n.suite
 
 A self-hosted toolkit for a single VPS: server control panel, nginx manager, file manager, web control panel, mail client and Telegram bots.
 
 Python 3.10+ | standard library only | Ubuntu 22.04 / 24.04 | License: PolyForm Noncommercial 1.0.0
 
-[English](README.md) | [Русский](README.ru.md)
+English documentation
+
+![n.suite component architecture](assets/component-map.svg)
 
 ## Contents
 
@@ -77,7 +87,7 @@ sudo ./install.sh --all           # everything
 
 Dependencies between programs (n.ui, n.proxy) are resolved automatically. The installer stops at the first error, and the
 installer of each program rolls back to the previous release if its self-test fails. Running an installer again is an
-update; configuration is kept. Details and all options: [docs/INSTALL.md](docs/INSTALL.md).
+update; configuration is kept. Details and all options: [docs/INSTALL.en.md](docs/INSTALL.en.md).
 
 ## Managing the suite
 
@@ -115,18 +125,18 @@ are detected through `/opt/<program>/current`.
   Telegram unless notifications are switched off with `nsuite config`.
 - **Interface variables.** `NUI_MODE`, `NUI_ASCII`, `NUI_TRUECOLOR` (the legacy `STK_*` names are still accepted).
 
-A fuller description is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+A fuller description is in [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md).
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [docs/INSTALL.md](docs/INSTALL.md) | Installation, options, updates, removal |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Structure of the suite and interaction of programs |
-| [docs/SECURITY.md](docs/SECURITY.md) | Security model of the suite |
+| [docs/INSTALL.en.md](docs/INSTALL.en.md) | Installation, options, updates, removal |
+| [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md) | Structure of the suite and interaction of programs |
+| [docs/SECURITY.en.md](docs/SECURITY.en.md) | Security model of the suite |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development, tests, commit and version conventions |
 | [ROADMAP.md](ROADMAP.md) | Development plan |
-| [CHANGELOG.md](CHANGELOG.md) | Change history |
+| [CHANGELOG.en.md](CHANGELOG.en.md) | Change history |
 
 Each program has its own README and changelog in its directory (see the table of components).
 

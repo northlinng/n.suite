@@ -1,240 +1,205 @@
-# n. VPS STK 2
+# n.stk — VPS STK 2 1.0 (Build 25)
 
-Версия: 1.0 (Build 25)
+English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
-n.stk (VPS STK 2, Simple ToolKit) — пульт управления сервером на Ubuntu в терминале. Программа входит в набор
-[n.suite](../README.md) и объединяет в одном интерфейсе наблюдение за состоянием сервера, управление сайтами nginx,
-службами, портами, пользователями, SSH-доступом, правами на каталоги, файрволом и резервными копиями. Для опасных
-действий предусмотрены предпросмотр, подтверждение и откат.
+A terminal-based server control panel for Ubuntu. n.stk (Simple ToolKit) is part of [n.suite](../README.md). It combines server monitoring, nginx site management, services, ports, users, SSH access, directory permissions, firewall management and backups in one interface.
 
-Программа устанавливается рядом с VPS STK 1 и не затрагивает его файлы и команды.
+Risky operations include previews, confirmation steps and rollback.
 
-## Требования
+n.stk can be installed alongside VPS STK 1 without modifying the older program's files or commands.
 
-- Ubuntu 22.04 или 24.04, Python 3.10 или новее, доступ к `sudo`.
-- Внешние Python-пакеты не требуются: используется только стандартная библиотека.
-- Необязательные программы, которые включают отдельные разделы: `nginx` (сайты), `certbot` (HTTPS), `ufw` (файрвол),
-  `acl` (выдача прав отдельным пользователям), `git` (сайты из репозиториев GitHub), Docker (раздел «Docker»).
-- Проверить и доустановить недостающее можно командой `sudo nsuite doctor --fix`.
+## Requirements
 
-## Установка
+- Ubuntu 22.04 or 24.04, Python 3.10+ and sudo.
+- No external Python packages are required.
+- Optional tools enable specific sections: nginx (websites), certbot (HTTPS), ufw (firewall), acl (per-user permissions), git (GitHub-hosted sites) and Docker.
+- Run sudo nsuite doctor --fix to detect and install missing dependencies.
 
-Рекомендуемый способ — менеджер набора:
+## Installation
 
-```bash
-sudo nsuite install stk
-```
+Recommended:
 
-Подробности об установке набора, мастере первичной настройки и обновлении приведены в
-[docs/INSTALL.md](../docs/INSTALL.md).
+    sudo nsuite install stk
 
-Установщик программы (`install.sh`) выполняет следующие действия:
+The installer validates Python and source syntax, installs the release under /opt/n-vps-stk/releases/<version>, updates the current symlink, creates stk and dummy-nginx launchers, creates /etc/n-vps-stk/config.json if needed and runs a self-test.
 
-- проверяет Python и синтаксис кода до внесения изменений;
-- копирует программу в `/opt/n-vps-stk/releases/<версия>` и переключает ссылку `current`;
-- создаёт команды `stk` и `dummy-nginx` в `/usr/local/bin` (чужие файлы с такими же именами не перезаписываются);
-- создаёт конфигурацию `/etc/n-vps-stk/config.json`, если её нет;
-- выполняет самопроверку; при неудаче прежняя версия сохраняется.
+If the self-test fails, the previous release remains active. Running the installer again performs an update and preserves configuration.
 
-Повторный запуск установщика равнозначен обновлению: конфигурация сохраняется.
+Remove with sudo bash uninstall.sh. Add --purge to remove the program's configuration and launchers. nginx sites, backups and VPS STK 1 are not removed.
 
-Удаление:
+See [docs/INSTALL.md](../docs/INSTALL.md).
 
-```bash
-sudo bash uninstall.sh            # удалить программу, настройки и собственные скрипты сохраняются
-sudo bash uninstall.sh --purge    # удалить также настройки и собственные скрипты
-```
+## Launch
 
-Сайты nginx, резервные копии и VPS STK 1 при удалении не затрагиваются.
+    stk
+    dummy-nginx
 
-## Запуск
+Keyboard shortcuts work with both English and Russian keyboard layouts.
 
-```bash
-stk              # главное меню
-dummy-nginx      # менеджер сайтов
-```
+## Features
 
-Горячие клавиши работают в английской и русской раскладках.
-
-## Возможности
-
-| Раздел | Назначение |
+| Section | Purpose |
 |---|---|
-| Что случилось? (`W`, `stk whatsup`) | Анализ нагрузки, памяти, дисков, inodes, остановившихся служб, нехватки памяти (OOM) и ошибок nginx с объяснением простым языком и рекомендациями |
-| Панель состояния (`1`) | CPU, память, диски, сеть и службы со шкалами, обновление в реальном времени |
-| Сайты · dummy-nginx (`2`) | Менеджер сайтов nginx: мастер создания, запуск и остановка, перезагрузка конфигурации, порты, настройки, просмотр и правка конфигурации, журналы, HTTPS (Let's Encrypt), откат конфигурации |
-| Службы (`3`) | Запуск, остановка, перезапуск, автозапуск, состояние, журнал; защита SSH от случайной остановки |
-| Порты (`4`) | Кто слушает порты, что доступно из интернета, какой сайт nginx отвечает за какой порт |
-| Диски и проекты (`5`) | Заполнение дисков и самые крупные каталоги |
-| Журналы (`6`) | Журналы служб, nginx и системных ошибок, режим слежения (`f`) |
-| Docker (`7`) | Контейнеры, журналы, проекты compose |
-| Резервные копии (`8`) | Профили, контрольные суммы sha256, проверка архива, распаковка в отдельный каталог, удаление старых копий |
-| Обновления (`9`) | `apt upgrade` с подтверждением и собственные скрипты обновления приложений; перезагрузка автоматически не выполняется |
-| Права на папки (`P`) | Дерево каталогов; права выражаются словами (владелец, группа, остальные); выдача доступа отдельному пользователю через ACL; готовые режимы; проверка фактического доступа; откат последних изменений |
-| Пользователи и группы (`U`) | Создание, блокировка и удаление пользователей; управление группами с пояснением, что даёт каждая; защита от потери последнего администратора |
-| SSH-доступ (`K`) | Добавление и создание ключей, исправление прав `.ssh`, отключение входа по паролю с защитой от самоблокировки и откатом |
-| Файрвол (`F`) | Правила ufw, быстрое открытие 80/443/SSH, включение и выключение; защита SSH от самоблокировки |
-| Мои скрипты (`S`) | Собственные `.sh`-скрипты внутри программы: создание, правка, запуск |
-| Диагностика (`D`) | Комплексная проверка сервера |
-| n.suite (`N`) | Программы набора: версии и состояние служб |
-| VPS STK 1 (`L`) | Запуск прежнего меню, если оно установлено |
-| Вид экрана (`M`) | Автоматический, мобильный или компьютерный режим |
+| What's happening? (W, stk whatsup) | Explains load, memory, disks, inodes, stopped services, OOM events and nginx errors, with recommendations |
+| Status dashboard (1) | Live CPU, memory, disks, network and service metrics |
+| Websites / dummy-nginx (2) | Create and manage nginx sites, reload configuration, inspect logs, configure HTTPS and roll back changes |
+| Services (3) | Start, stop, restart, enable at boot, inspect status and logs; SSH stop protection |
+| Ports (4) | Listening ports, internet exposure and nginx port mapping |
+| Disks and projects (5) | Disk usage and largest directories |
+| Logs (6) | Service, nginx and system logs with follow mode |
+| Docker (7) | Containers, logs and Compose projects |
+| Backups (8) | Profiles, SHA-256 checksums, archive validation, extraction to a separate directory and cleanup |
+| Updates (9) | apt upgrade with confirmation and custom application update scripts; no automatic reboot |
+| Directory permissions (P) | Browse directories, manage owner/group/other permissions and ACL access, verify effective access and roll back recent changes |
+| Users and groups (U) | Create, lock and remove users; manage groups while protecting the last administrator |
+| SSH access (K) | Manage keys, repair .ssh permissions and disable password login with lockout protection and rollback |
+| Firewall (F) | Manage ufw rules and common web/SSH ports with SSH lockout protection |
+| Custom scripts (S) | Create, edit and run personal shell scripts |
+| Diagnostics (D) | Full server checks |
+| n.suite (N) | Installed suite applications, versions and service state |
+| VPS STK 1 (L) | Launch the legacy menu when installed |
+| Display mode (M) | Automatic, mobile or desktop layout |
 
-### Мобильный режим
+### Mobile layout
 
-Режим выбирается по ширине окна терминала: окно уже 80 колонок считается узким. В узком режиме списки
-выводятся карточками, поддерживаются нажатия на пункты меню и на подсказки внизу экрана, длинные строки
-журналов переносятся. Режим можно задать явно: меню «Вид экрана» или ключи `stk --mobile`, `stk --desktop`,
-`stk --auto`.
+The interface detects narrow terminal windows (under 80 columns) and switches lists to touch-friendly cards. Menu items and bottom hints can be tapped, and long log lines wrap.
 
-### dummy-nginx
+Set the mode from the Display menu or use stk --mobile, stk --desktop or stk --auto.
 
-Запуск: `dummy-nginx` или пункт «Сайты» главного меню. Клавиша `N` запускает мастер создания сайта: тип
-(статический сайт, приложение на порту, перенаправление), имя, домены, порт, каталог или порт приложения, HTTPS.
-Перед записью выполняются проверка конфликтов и предпросмотр конфигурации.
+### dummy-nginx site manager
 
-| Клавиша | Действие |
+Run dummy-nginx or choose Websites from the main menu. Press N to create a site with a guided setup: static site, application proxy or redirect; site name, domains, port, document root or application port, and HTTPS.
+
+The configuration is previewed and checked for conflicts before it is written.
+
+| Key | Action |
 |---|---|
-| `Enter` | Меню действий выбранного сайта |
-| `N` | Новый сайт (мастер) |
-| `S` | Запустить или остановить сайт |
-| `R` | Проверить конфигурацию и применить (reload) |
-| `E` | Настройки сайта через мастер |
-| `C` / `X` | Просмотр конфигурации / правка в редакторе с проверкой и автоматическим откатом |
-| `L` | Журналы доступа и ошибок; `f` включает слежение |
-| `T` / `H` / `B` | Проверка ответа / HTTPS / откат конфигурации к прежней версии |
-| `D` | Удалить сайт (файлы сайта не удаляются, копия конфигурации сохраняется) |
-| `P` / `G` | Карта портов и свободный порт / служба nginx |
-| `/` | Поиск по списку |
+| Enter | Open actions for the selected site |
+| N | Create a site |
+| S | Start or stop a site |
+| R | Validate and reload nginx |
+| E | Edit site settings through the wizard |
+| C / X | View configuration / edit in an external editor with validation and rollback |
+| L | Access and error logs; f follows the log |
+| T / H / B | Test response / HTTPS / restore previous configuration |
+| D | Remove site configuration (site files remain) |
+| P / G | Port map and free port / nginx service |
+| / | Search the site list |
 
-Порядок безопасного изменения: копия прежней конфигурации, запись, `nginx -t`, `reload`. Если проверка не
-пройдена, прежний файл восстанавливается автоматически. Остановка сайта означает удаление ссылки из
-`sites-enabled`; файлы сайта остаются. Существующие конфигурации, созданные вручную или другой программой,
-отображаются как внешние: их можно запускать, останавливать, просматривать и править вручную, но мастер их
-не перезаписывает.
+Safe change sequence: back up the previous configuration, write the new file, run nginx -t and reload. If validation fails, the previous file is restored.
 
-Команды без интерфейса:
+Stopping a site removes its symlink from sites-enabled; site files remain. Existing manually created configurations are marked as external. They can be started, stopped, viewed and edited, but the wizard does not overwrite them.
 
-```bash
-dummy-nginx list [--json]
-dummy-nginx add blog --type static --domain blog.example.com
-dummy-nginx add api --type proxy --domain api.example.com --app-port 3000 --websocket
-dummy-nginx start|stop|restart ИМЯ
-dummy-nginx reload | test | ports
-dummy-nginx logs ИМЯ [--error] [-n N]
-dummy-nginx remove ИМЯ [--yes]
-dummy-nginx git list|add|status|update|undo|unlink ...
-```
+CLI examples:
 
-Параметры команды `add`: `--type static|proxy|redirect`, `--domain` (можно повторять), `--port`, `--root`,
-`--app-port`, `--websocket`, `--spa`, `--to`, `--no-start`.
+    dummy-nginx list [--json]
+    dummy-nginx add blog --type static --domain blog.example.com
+    dummy-nginx add api --type proxy --domain api.example.com --app-port 3000 --websocket
+    dummy-nginx start|stop|restart NAME
+    dummy-nginx reload | test | ports
+    dummy-nginx logs NAME [--error] [-n N]
+    dummy-nginx remove NAME [--yes]
+    dummy-nginx git list|add|status|update|undo|unlink
 
-Для HTTPS необходимы пакет `certbot` и домен, указывающий на сервер; порт 80 должен быть доступен снаружи.
-Сертификат выпускается методом webroot, включается HTTPS и перенаправление; продление выполняется штатным
-таймером certbot.
+The add command supports --type static|proxy|redirect, repeated --domain values, --port, --root, --app-port, --websocket, --spa, --to and --no-start.
 
-### Сайты из GitHub
+HTTPS requires certbot, a domain pointing to the server and public access to port 80. Certificates use the webroot method; certbot's system timer handles renewal.
 
-В разделе «Сайты» статический сайт можно привязать к репозиторию GitHub. Действия: «Обновить» (подтянуть
-изменения; файлы, которых никогда не было в репозитории, например загрузки на сервере, не затрагиваются),
-«Принудительно» (сайт становится точной копией репозитория), «Отменить» (откат последнего обновления).
-Аналог в командной строке: `dummy-nginx git ...` (параметры `--branch`, `--domain`, `--force`, `--yes`).
+### GitHub-hosted sites
 
-### Права на папки
+Static sites can be connected to a GitHub repository. Update pulls changes without touching files that have never been tracked by the repository (such as server-side uploads). Force makes the site an exact copy of the repository. Undo rolls back the most recent update.
 
-Раздел предназначен для пользователей, не работающих с `chmod`. Каталог или файл выбирается в дереве
-(`→` раскрыть, `←` свернуть, `/` ввести путь, `H` скрытые файлы). Права описываются как доступ для владельца,
-группы и остальных по действиям: просмотр, изменение, вход или запуск. Доступны выдача доступа отдельному
-пользователю через ACL без смены владельца, готовые режимы, таблица флажков 3x3, смена владельца и проверка
-фактического доступа пользователя, включая случай, когда его блокирует родительский каталог. Перед
-применением показываются точные команды; системные каталоги защищены; последние 20 изменений можно откатить.
+The same operations are available through dummy-nginx git with options such as --branch, --domain, --force and --yes.
 
-### Файрвол
+### Directory permissions
 
-Раздел «Файрвол» (`stk firewall`) работает с ufw. Клавиши: `N` — мастер правила (разрешить, заблокировать,
-ограничить частоту; порт или диапазон; TCP или UDP; источник), `O` — быстро открыть 80, 443 или SSH, `D` —
-удалить правило, `E` — включить или выключить.
+The permissions section provides a guided interface for users who do not want to work directly with chmod.
 
-Защита SSH: при включении файрвола программа автоматически разрешает текущий порт SSH; правило SSH удаляется
-только после ввода слова `SSH`; блокировка порта SSH запрещена. dummy-nginx предлагает открыть порт нового
-сайта, если он закрыт. Группы безопасности облачного провайдера действуют независимо и выше ufw; порты
-Docker публикуются в обход ufw.
+Select a file or directory in the tree. Use Right Arrow to expand, Left Arrow to collapse, / to enter a path and H to show hidden files.
 
-## Команды
+Permissions are described as actions for owner, group and others: read, write, enter or execute. The interface supports ACL access for individual users without changing ownership, presets, a 3×3 permission grid, ownership changes and effective-access checks (including parent-directory restrictions).
 
-| Команда | Действие |
+Exact commands are previewed before application. System directories are protected, and the latest 20 changes can be rolled back.
+
+### Firewall
+
+The Firewall section (stk firewall) manages ufw.
+
+- N: guided rule creation (allow, deny or rate-limit; port or range; TCP or UDP; source address).
+- O: quickly open ports 80, 443 or SSH.
+- D: delete a rule.
+- E: enable or disable ufw.
+
+SSH safeguards: when enabling ufw, the current SSH port is allowed first. Removing the SSH rule requires typing SSH. Blocking the SSH port is prohibited.
+
+dummy-nginx offers to open a site's port if it is blocked. Cloud-provider security groups are separate from ufw; Docker-published ports may bypass ufw.
+
+## Commands
+
+| Command | Purpose |
 |---|---|
-| `stk` | Главное меню |
-| `stk status [--live]` | Панель состояния: разовый вывод или в реальном времени |
-| `stk sites` | Менеджер сайтов (то же, что `dummy-nginx`) |
-| `stk services` | Состояние ключевых служб |
-| `stk ports` | Слушающие порты |
-| `stk whatsup` | Разбор состояния сервера |
-| `stk users` | Пользователи, группы и SSH-ключи |
-| `stk ssh [--wizard]` | SSH-доступ; мастер настройки |
-| `stk perms [ПУТЬ] [--show ПУТЬ]` | Права на каталоги: дерево и мастер или описание словами |
-| `stk firewall` | Состояние и правила ufw |
-| `stk doctor` | Комплексная проверка; код выхода 1 при обнаружении проблем |
-| `stk suite` | Программы набора n.suite: версии и службы |
-| `stk backup [ИМЯ]` | Резервная копия по профилю; без имени выводится список профилей |
-| `stk scripts` / `stk run ИМЯ` | Список собственных скриптов / запуск скрипта |
-| `stk legacy` | Запуск VPS STK 1 |
-| `stk version` | Версия |
+| stk | Main menu |
+| stk status [--live] | Status dashboard, once or continuously |
+| stk sites | nginx site manager |
+| stk services | Key service status |
+| stk ports | Listening ports |
+| stk whatsup | Server health explanation |
+| stk users | Users, groups and SSH keys |
+| stk ssh [--wizard] | SSH access and setup wizard |
+| stk perms [PATH] [--show PATH] | Directory permissions |
+| stk firewall | ufw status and rules |
+| stk doctor | Full diagnostics; exits with code 1 when problems are found |
+| stk suite | n.suite programs, versions and services |
+| stk backup [NAME] | Create a backup from a profile or list profiles |
+| stk scripts / stk run NAME | List or run custom scripts |
+| stk legacy | Launch VPS STK 1 |
+| stk version | Show version |
 
-Ключи режима экрана: `--mobile`, `--desktop`, `--auto`.
+Display flags: --mobile, --desktop and --auto.
 
-## Конфигурация и расположение файлов
+## Configuration and file locations
 
-| Путь | Назначение |
+| Path | Purpose |
 |---|---|
-| `/opt/n-vps-stk/current` | Установленная версия (ссылка на каталог в `releases/`) |
-| `/etc/n-vps-stk/config.json` | Конфигурация |
-| `/var/lib/n-vps-stk/` | Собственные скрипты, копии конфигураций nginx |
-| `/var/log/n-vps-stk/audit.log` | Журнал изменений: кто и что изменял |
-| `/var/backups/n-vps-stk` | Каталог резервных копий профиля по умолчанию |
+| /opt/n-vps-stk/current | Active release |
+| /etc/n-vps-stk/config.json | Configuration |
+| /var/lib/n-vps-stk/ | Custom scripts and nginx configuration backups |
+| /var/log/n-vps-stk/audit.log | Change audit log |
+| /var/backups/n-vps-stk | Default backup directory |
 
-В `config.json` задаются отслеживаемые службы, профили резервного копирования, скрипты обновления приложений,
-HTTP-проверки, диапазон портов приложений, пути nginx и режим экрана (`ui.mode`). Профиль резервного копирования
-по умолчанию, `stk-configs`, включает `/etc/nginx`, `/etc/n-vps-stk` и `/var/lib/n-vps-stk`. Дополнительные
-профили добавляются в разделе «Резервные копии» (`A`).
+config.json can define monitored services, backup profiles, application update scripts, HTTP checks, application port ranges, nginx paths and ui.mode.
 
-Общие настройки набора (домен, администратор, уведомления) задаются командой `nsuite config`. О завершении
-резервного копирования программа сообщает в очередь событий набора; сообщения доставляет бот «Сторож»
-(см. [n.bots](../n.bots/README.md)).
+The default stk-configs backup profile includes /etc/nginx, /etc/n-vps-stk and /var/lib/n-vps-stk. Add profiles from the Backups section.
 
-## Безопасность
+Shared suite settings (domain, administrator and notifications) are managed with nsuite config. Backup completion events are sent to the suite event queue and delivered by Sentinel (see [n.bots](../n.bots/README.md)).
 
-Программа работает с правами root. Не предоставляйте `sudo` и доступ к группе `docker` посторонним лицам. Все
-изменения конфигурации nginx, SSH и файрвола защищены проверкой и откатом; изменения фиксируются в
-`audit.log`. Подробное описание модели безопасности набора: [docs/SECURITY.md](../docs/SECURITY.md).
+## Security
 
-Намеренные ограничения:
+n.stk runs with root privileges. Do not grant sudo or Docker-group access to untrusted users.
 
-- программа не изменяет DNS, CDN и группы безопасности облачного провайдера;
-- автоматического восстановления поверх рабочих данных нет: архив распаковывается в отдельный каталог, а
-  перенос данных на место выполняет администратор.
+nginx, SSH and firewall configuration changes are validated and can be rolled back. Changes are recorded in audit.log.
 
-## Диагностика
+See the suite [security model](../docs/SECURITY.md).
 
-- `stk doctor` — комплексная проверка сервера; код выхода 1 означает наличие проблем.
-- `stk --selftest` — проверка окружения и загрузки модулей после установки.
-- `stk version` — версия программы и наличие VPS STK 1.
-- Если конфигурация повреждена, главное меню показывает предупреждение с описанием ошибки.
-- Изменения конфигурации nginx, отклонённые проверкой `nginx -t`, откатываются автоматически; текст ошибки
-  nginx отображается в программе.
+Intentional limitations:
 
-## Тесты
+- n.stk does not modify DNS, CDN settings or cloud-provider security groups.
+- Backups are extracted to a separate directory. Restoring over live data is an administrator-controlled operation.
 
-```bash
-python3 -m unittest discover -s tests
-```
+## Diagnostics
 
-Тесты используют изолированный корень (переменная `STK_ROOT`) и имитации nginx и ufw; изменения на сервере не
-вносятся.
+- stk doctor performs full server checks and exits with code 1 when issues are found.
+- stk --selftest checks the environment and module loading.
+- stk version shows the application version and whether VPS STK 1 is installed.
+- The main menu displays a warning if configuration cannot be read.
+- nginx changes rejected by nginx -t are rolled back automatically, and the error is displayed.
 
-## См. также
+## Tests
 
-- [Обзор набора n.suite](../README.md)
-- [Архитектура](../docs/ARCHITECTURE.md)
-- [Установка](../docs/INSTALL.md)
-- [Безопасность](../docs/SECURITY.md)
+Run from the n.stk directory:
+
+    python3 -m unittest discover -s tests
+
+Tests use an isolated root (STK_ROOT) and mocked nginx and ufw commands. They do not modify the host server.
+
+See [suite overview](../README.md), [architecture](../docs/ARCHITECTURE.md), [installation](../docs/INSTALL.md) and [security](../docs/SECURITY.md).

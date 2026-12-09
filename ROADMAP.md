@@ -1,61 +1,51 @@
-# Дорожная карта n.suite
+# n.suite Roadmap
 
-Документ описывает состояние и направления развития набора. Сроки не указываются. Порядок пунктов внутри этапа соответствует приоритету. Текущая версия: 1.0 (публичная), см. [CHANGELOG.md](CHANGELOG.md).
+This document describes the current state and planned development areas. No delivery dates are promised. Items within each stage are listed in priority order.
 
-## Реализовано в версии 1.0
+Current version: public release 1.0. See CHANGELOG.en.md.
 
-- Единая библиотека интерфейса n.ui, встраиваемая в каждую программу при установке.
-- Манифест набора, реестр установленных программ, общий конфиг (`nui.suite`).
-- Менеджер набора `nsuite`: установка, обновление, удаление, статус, проверка зависимостей (`doctor`), общие настройки (`config`), мастер настройки нового сервера (`setup`), справка `nhelp`.
-- Установка без клонирования репозитория (`get.sh`), обновление из последнего релиза GitHub или из ветки `main`.
-- Шина событий: STK и менеджер набора записывают события, Сторож (n.bots) доставляет их в Telegram.
-- Терминальный интерфейс с адаптацией под ширину окна, включая режим для узких экранов мобильных SSH-клиентов.
-- Программы: n.stk, n.exp, n.mail, n.bots, n.panel, библиотека n.proxy.
-- Автоматические тесты и проверка отсутствия эмодзи в CI; сборка релизов в GitHub Actions.
+## Completed in version 1.0
 
-## Этап 1. Ближайшее развитие
+- Shared n.ui interface library, embedded into each application during installation.
+- Suite manifest, installed-program registry and shared configuration (nui.suite).
+- nsuite manager: install, update, remove, status, dependency checks (doctor), shared settings (config), new-server setup wizard (setup) and nhelp reference.
+- Installation without cloning the repository (get.sh); updates from the latest GitHub release or the main branch.
+- Event queue: STK and the suite manager publish events; Sentinel (n.bots) delivers them to Telegram.
+- Terminal UI that adapts to narrow windows, including mobile SSH clients.
+- Applications: n.stk, n.exp, n.mail, n.bots and n.panel, plus the n.proxy library.
+- Automated tests, CI checks for emoji-free documentation and release builds through GitHub Actions.
 
-1. **Веб-часть одной командой.** `nsuite install mail --domain ДОМЕН` создаёт сайт nginx и сертификат через STK.
-2. **Общий веб-стиль n.ui.** Единый CSS для веб-интерфейсов n.mail и n.panel.
-3. **Резервное копирование набора.** Профиль STK для каталогов `/etc/n-suite`, `/etc/n-mail`, `/etc/n-bots`.
-4. **n.mail.** Поиск, черновики, расширенный набор папок.
-5. **n.bots.** Пакетная загрузка изображений, расширение возможностей бота для сайта.
+## Stage 1 — Near-term work
 
-## Этап 2. Новые функции
+1. **One-command web setup.** nsuite install mail --domain DOMAIN creates an nginx site and obtains a certificate through STK.
+2. **Shared n.ui web styling.** A common CSS layer for the n.mail and n.panel web interfaces.
+3. **Suite backups.** An STK profile for /etc/n-suite, /etc/n-mail and /etc/n-bots.
+4. **n.mail.** Search, drafts and an expanded folder set.
+5. **n.bots.** Batch image uploads and expanded website-bot capabilities.
 
-- **Расписание резервных копий.** Таймер systemd из STK, копирование на другой сервер по SFTP, проверка восстановления.
-- **Мониторинг сайтов.** Доступность, время ответа, срок действия сертификата; уведомления через шину событий.
-- **Перенос сервера.** Команды `nsuite export` и `nsuite import` (настройки, сайты, пользователи) на основе `nsuite setup`.
-- **Откат программы.** `nsuite rollback ПРОГРАММА` возвращает предыдущий релиз из `/opt/<имя>/releases`.
-- **Готовые приложения.** Установка Nextcloud, WireGuard и баз данных с настроенными nginx и резервным копированием.
-- **Журнал действий.** Единый журнал изменений, выполненных через STK и n.panel.
+## Stage 2 — New capabilities
 
-## Этап 3. Поддержка других операционных систем
+- **Scheduled backups.** A systemd timer managed by STK, SFTP copies to another server and restore verification.
+- **Website monitoring.** Availability, response time and certificate expiry, with notifications through the event queue.
+- **Server migration.** nsuite export and nsuite import for settings, websites and users, building on nsuite setup.
+- **Application rollback.** nsuite rollback PROGRAM restores the previous release from /opt/<name>/releases.
+- **Ready-to-use applications.** Install Nextcloud, WireGuard and databases with nginx and backup configuration.
+- **Audit log.** A shared log of changes made through STK and n.panel.
 
-Текущая версия рассчитана на Linux (Ubuntu 22.04 и 24.04): интерфейс использует `termios`, пользователи и права определяются через `pwd` и `grp`, управление службами, файрволом и пакетами основано на systemd, ufw и apt.
+## Stage 3 — Other operating systems
+
+The current release targets Ubuntu 22.04 and 24.04. The interface uses Linux-specific APIs such as termios, pwd and grp; service, firewall and package management rely on systemd, ufw and apt.
 
 ### Windows Server
 
-1. **Слой платформы.** Службы, пользователи, файрвол, пакеты и пути выделяются в общий интерфейс; Linux переводится на него первым без изменения поведения.
-2. **Терминал.** Ввод и определение размера окна без `termios` (консоль Windows, Windows Terminal, OpenSSH).
-3. **Режим чтения.** Состояние сервера, диски, порты, службы, журналы событий; n.exp без прав Unix.
-4. **Управление.** Службы Windows, Брандмауэр Windows, локальные пользователи, права NTFS, сайты IIS.
-5. **Установка.** `install.ps1`, зависимости через winget, службы для ботов и панели.
+1. Introduce a platform abstraction for services, users, firewall, packages and paths. Move Linux to this abstraction first without changing behavior.
+2. Replace termios input and terminal-size handling with Windows console, Windows Terminal and OpenSSH support.
+3. Add a read-only mode for server state, disks, ports, services and event logs; adapt n.exp to work without Unix permissions.
+4. Add management for Windows services, Windows Firewall, local users, NTFS permissions and IIS websites.
+5. Provide install.ps1, winget dependencies and service support for bots and the web panel.
 
-Не переносятся напрямую: n.mail (требует Postfix и Dovecot), разделы nginx и ACL.
+n.mail is not directly portable because it depends on Postfix and Dovecot. nginx-specific sections and Unix ACL handling also require separate implementations.
 
-### Другие дистрибутивы Linux
+### Other Linux distributions
 
-Debian (проверка и тесты), затем семейство RHEL (dnf, firewalld).
-
-## Этап 4. Графический доступ к серверу
-
-Рассматриваемые варианты:
-
-| Вариант | Описание | Ограничения |
-|---|---|---|
-| Удалённый рабочий стол (XFCE с xrdp или TigerVNC) | Подключение по RDP или VNC через SSH-туннель | Требует 1-2 ГБ памяти; порт должен быть закрыт от интернета |
-| noVNC за nginx | Тот же рабочий стол в браузере; HTTPS и пароль обеспечивает nginx | Задержки; безопасность определяется настройкой nginx |
-| Веб-панель n.suite | Файлы, службы, процессы, пользователи, сеть, журналы в браузере | Не запускает сторонние графические приложения |
-
-Веб-панель реализована (n.panel). Установка удалённого рабочего стола (`nsuite install desktop`) рассматривается как необязательный пакет для сценариев, где нужны графические приложения.
+Evaluate Fedora and Arch after the platform layer is stable. Package-manager and firewall differences must be isolated rather than spread across application code.

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="t d">
+<title id="t">n.suite — server systems, mapped</title><desc id="d">A technical blueprint with precise circuit paths and a modular server architecture.</desc>
+<defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#071426"/><stop offset="1" stop-color="#152e4c"/></linearGradient><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#a5c7f5" stroke-opacity=".12" stroke-width=".7"/></pattern><linearGradient id="a"><stop stop-color="#ae86fe"/><stop offset=".5" stop-color="#8686fe"/><stop offset="1" stop-color="#86aefe"/></linearGradient></defs>
+<rect width="1200" height="360" rx="8" fill="url(#b)"/><rect width="1200" height="360" rx="8" fill="url(#g)"/>
+<g stroke="#86aefe" stroke-width="1.5" fill="none" opacity=".6"><path d="M650 0V52H760V92H860V140H970"/><path d="M710 0V28H830V70H930V112H1080V165"/><path d="M1200 60H1110V100H1040V135H990"/><path d="M670 360V320H760V285H840V250H930"/><path d="M1200 285H1090V250H1020V215H960"/></g>
+<g fill="#86aefe"><circle cx="760" cy="52" r="4"/><circle cx="860" cy="92" r="4"/><circle cx="930" cy="70" r="4"/><circle cx="1040" cy="135" r="4"/><circle cx="840" cy="250" r="4"/><circle cx="1020" cy="215" r="4"/></g>
+<g transform="translate(785 78)"><rect width="300" height="205" fill="#0a1a2c" fill-opacity=".7" stroke="#ae86fe" stroke-width="2"/><path d="M0 42H300M0 84H300M0 126H300M0 168H300" stroke="#86aefe" stroke-opacity=".28"/><g fill="#dce9ff" font-family="monospace" font-size="12"><text x="18" y="27">NODE / 01</text><text x="18" y="68">n.core  — manager</text><text x="18" y="110">n.stk   — control</text><text x="18" y="152">n.panel — web UI</text><text x="18" y="194">n.bots  — events</text></g><g fill="url(#a)"><rect x="248" y="53" width="30" height="8"/><rect x="248" y="95" width="30" height="8"/><rect x="248" y="137" width="30" height="8"/><rect x="248" y="179" width="30" height="8"/></g></g>
+<text x="70" y="152" fill="#f3f6ff" font-family="Epilogue,Arial,sans-serif" font-size="88" font-weight="800" letter-spacing="-5">n.suite</text>
+<path d="M72 174H560" stroke="url(#a)" stroke-width="4"/>
+<text x="74" y="218" fill="#c6d9f2" font-family="Epilogue,Arial,sans-serif" font-size="19" font-weight="600" letter-spacing="3">ONE VPS. A WHOLE TOOLKIT.</text>
+<text x="74" y="255" fill="#8da9cb" font-family="monospace" font-size="13">CONTROL / AUTOMATION / NETWORK / DELIVERY</text>
+<g transform="translate(74 292)" font-family="monospace" font-size="11" fill="#b6c8e2"><text x="0" y="0">[ n.core ]</text><text x="116" y="0">[ n.stk ]</text><text x="216" y="0">[ n.exp ]</text><text x="316" y="0">[ n.mail ]</text><text x="430" y="0">[ n.bots ]</text></g>
+<path d="M68 66H540M68 76H420" stroke="#86aefe" stroke-opacity=".25"/>
+</svg>

@@ -1,226 +1,186 @@
-# n.bots
+# n.bots 1.0 (Build 15)
 
-Версия: 1.0 (Build 15)
+English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
-n.bots — набор Telegram-ботов и менеджер для них, входящие в состав [n.suite](../README.md). Боты устанавливаются
-одной командой и настраиваются в терминале. Менеджер `nbots` управляет токенами, службами systemd и журналами.
+A collection of Telegram bots and their service manager, included in [n.suite](../README.md). Bots are installed with one command and configured in the terminal. The nbots manager handles tokens, systemd services and logs.
 
-## Состав
+## Included bots
 
-| Бот | Назначение |
+| Bot | Purpose |
 |---|---|
-| Сторож (`sentinel`) | Наблюдение за сервером: сводка и оценка состояния от 1.0 до 5.0, диски, память, нагрузка, службы, порты, входы по SSH, SSL-сертификаты, нехватка памяти (OOM), обновления, температура. Автоматические уведомления, в том числе о включении и выключении сервера и о новых входах по SSH, тихие часы и утренняя сводка. Бот только читает данные; перезапуск служб доступен лишь для тех из них, которые явно разрешил администратор |
-| Заметки (`notes`) | Сохранение текста, файлов, фотографий и голосовых сообщений; теги, поиск, напоминания. Фразы вида «напомни завтра в 9», «через 2 часа», «каждый понедельник» создают напоминание с кнопками «Готово» и «Отложить» |
-| n.music (`music`) | Обложка альбома максимального размера (Apple/iTunes Search), ссылки на текст песни (Genius, Google), короткий фрагмент через Musixmatch при наличии ключа, поиск и отправка аудио с YouTube. Допускается ввод названия или ссылки на YouTube |
-| Сайт (`northling`) | Загрузка артов, фотографий и музыки на статический сайт, хранящийся в репозитории GitHub, без использования админ-панели сайта |
+| Sentinel | Server monitoring: health summary, disks, memory, load, services, ports, SSH logins, TLS certificates, OOM events, updates and temperature. Sends alerts and scheduled summaries. It is read-only except for explicitly permitted service restarts. |
+| Notes | Saves text, files, photos and voice messages; supports tags, search and reminders, including recurring reminders. |
+| n.music | Album artwork lookup, links to lyrics, short previews when a Musixmatch key is configured, and audio search and delivery from YouTube. |
+| Website (northling) | Uploads artwork, photos and music to a static website stored in a GitHub repository, without using the website admin panel. |
 
-Внутреннее имя бота «Сайт» — `northling` (служба `n-bot@northling`); имя сохранено для совместимости с уже
-установленными службами. Дополнительно менеджер позволяет добавлять собственные боты (`nbots new`).
+The internal bot name Website is northling (systemd unit n-bot@northling) for compatibility with existing installations. The manager can also register custom bots with nbots new.
 
-У каждого бота есть постоянная клавиатура под полем ввода и сокращённое меню команд Telegram.
+Each bot provides a persistent Telegram keyboard and a compact command menu.
 
-## Требования
+## Requirements
 
-- Ubuntu 22.04 или 24.04, Python 3.10 или новее, доступ к `sudo`.
-- Внешние Python-пакеты не требуются: используется только стандартная библиотека.
-- Токен бота, полученный у @BotFather, и числовой Telegram ID владельца.
+- Ubuntu 22.04 or 24.04, Python 3.10+ and sudo.
+- No external Python packages are required.
+- A bot token from @BotFather and the owner's numeric Telegram ID.
 
-Дополнительные программы для отдельных возможностей:
+Optional tools:
 
-| Программа | Назначение | Установка |
+| Tool | Purpose | Installation |
 |---|---|---|
-| ffmpeg | Перекодирование звука в n.music | `sudo apt install -y ffmpeg` |
-| yt-dlp | Поиск и загрузка треков в n.music | `sudo apt install -y pipx && sudo PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin pipx install yt-dlp` |
-| Deno | Проверка JavaScript на стороне YouTube для yt-dlp | `sudo apt install -y unzip curl && curl -fsSL https://deno.land/install.sh \| sudo DENO_INSTALL=/usr/local sh` |
-| Pillow | Уменьшение больших изображений перед загрузкой на сайт; без неё изображения загружаются без изменений | `sudo apt install -y python3-pil` |
-| polkit | Кнопка «Перезапустить» у Сторожа | `sudo apt install -y polkitd pkexec` (Ubuntu 22.04: `sudo apt install -y policykit-1`) |
+| ffmpeg | Audio conversion in n.music | sudo apt install -y ffmpeg |
+| yt-dlp | Search and download tracks in n.music | Install through pipx |
+| Deno | JavaScript runtime used by yt-dlp for YouTube checks | See Deno installation instructions |
+| Pillow | Resize large website images; without it images are uploaded unchanged | sudo apt install -y python3-pil |
+| polkit | Sentinel's service-restart action | Install polkitd and pkexec |
 
-Команда `sudo nsuite doctor --fix` определяет и доустанавливает недостающее через `apt-get`. При запуске
-установщика напрямую ключ `-y` (или переменная `NSUITE_YES=1`) включает автоматическую установку.
+Run sudo nsuite doctor --fix to detect and install missing packages through apt-get. When using the installer directly, -y or NSUITE_YES=1 enables automatic dependency installation.
 
-## Установка
+## Installation
 
-```bash
-sudo nsuite install bots
-sudo nbots
-```
+    sudo nsuite install bots
+    sudo nbots
 
-Подробности об установке набора, мастере первичной настройки и обновлении приведены в
-[docs/INSTALL.md](../docs/INSTALL.md). Установщик программы создаёт каталог `/opt/n-suite/releases/<версия>`
-со ссылкой `current`, системного пользователя `nbots` без входа в систему, команду `nbots`, шаблон службы
-`n-bot@.service` и каталоги конфигурации. Самопроверка выполняется до переключения версии; при ошибке прежняя
-версия сохраняется. Уже работающие боты перезапускаются на новой версии, остановленные не затрагиваются.
+See [docs/INSTALL.md](../docs/INSTALL.md) for suite installation and updates. The installer creates /opt/n-suite/releases/<version>, the current symlink, a non-login nbots system user, the nbots command, the n-bot@.service template and configuration directories.
 
-## Настройка
+The new release is self-tested before activation. If the test fails, the previous release remains active. Running bots restart after a successful update; stopped bots remain stopped.
 
-В менеджере (`sudo nbots`) выберите бота и нажмите `C`:
+## Configuration
 
-1. Создайте бота у @BotFather и введите токен. Ввод скрыт; токен проверяется запросом `getMe`.
-2. Укажите Telegram ID владельца. Его можно узнать командой `/id`, отправленной боту; бот без заданного ID
-   отвечает только на `/id`.
-3. Заполните параметры бота (таблица ниже).
-4. Подтвердите запуск: будет включён автозапуск.
+Run sudo nbots and press C on a selected bot.
 
-| Бот | Параметры |
+1. Create a bot with @BotFather and enter its token. Input is hidden and the token is validated with getMe.
+2. Enter the owner's Telegram ID. Send /id to the bot to retrieve it. Before an owner ID is configured, the bot responds only to /id.
+3. Configure the bot-specific options.
+4. Confirm startup; the service is enabled at boot.
+
+| Bot | Settings |
 |---|---|
-| Сторож | порог диска, % (90 по умолчанию); порог памяти, % (92); порог нагрузки на ядро (2.0); остальные настройки меняются в чате: кнопка «Настройки» |
-| n.music | страна каталога (по умолчанию `ru`); ключ Musixmatch (необязательно); лимит кэша аудио, МБ (500); uwu-режим по умолчанию (`no`) |
-| Заметки | часовой пояс (по умолчанию часовой пояс сервера) |
-| Сайт | GitHub-токен (fine-grained, право Contents: Read and write на репозиторий сайта); репозиторий в формате `владелец/имя`; ветка (`main`); адрес сайта (необязательно); «новые сверху» (`no`); часовой пояс |
+| Sentinel | Disk threshold (90%), memory threshold (92%), per-core load threshold (2.0); remaining settings are available in the bot chat |
+| n.music | Catalog country (ru by default), optional Musixmatch key, audio cache limit (500 MB), optional uwu style |
+| Notes | Timezone (server timezone by default) |
+| Website | Fine-grained GitHub token with Contents: Read and write on the website repository, owner/repository, branch, optional site URL, ordering and timezone |
 
-Если часовой пояс не задан, используется часовой пояс сервера; при невозможности его определить — UTC.
+If no timezone is configured, the server timezone is used; UTC is the fallback.
 
-## Сторож
+## Sentinel
 
-Кнопки: «Сводка», «Тревоги», «Диски», «Память», «Нагрузка», «Сервисы», «Порты», «Входы», «Ещё», «Настройки».
-Команды: `/menu`, `/status`, `/more`, `/settings`, `/id`.
+Main actions include Summary, Alerts, Disks, Memory, Load, Services, Ports, Logins, More and Settings. Commands: /menu, /status, /more, /settings and /id.
 
-В настройках (в чате) включаются и отключаются уведомления о включении и выключении сервера, о новых входах по
-SSH, тревоги по отдельным проверкам (SSL-сертификаты, подбор паролей SSH, OOM, температура, необходимость
-перезагрузки), тихие часы, утренняя сводка и интервал повтора тревог. После перезагрузки Сторож сообщает о
-времени простоя и отличает перезагрузку от выключения и от внезапного сбоя.
+Chat settings control server start/stop notifications, new SSH logins, individual alerts (TLS certificates, SSH password guessing, OOM, temperature and reboot requirements), quiet hours, morning summaries and alert repeat intervals.
 
-Проверка SSL-сертификатов использует домен из общих настроек набора (`nsuite config`). Сторож также доставляет
-сообщения других программ набора (резервные копии n.stk, события установщика) из общей очереди событий;
-доставку можно отключить параметром `notify` в `nsuite config`.
+Sentinel distinguishes a reboot from a shutdown or unexpected failure and reports downtime after a restart. TLS checks use the domain from nsuite config.
 
-Кнопка «Перезапустить» появляется только у служб, разрешённых администратором:
+Sentinel also delivers events published by other suite programs (such as STK backups and installer results). Set notify=off with nsuite config to disable suite notifications.
 
-```bash
-sudo nbots sentinel allow nginx docker
-```
+Service restart is available only for services explicitly allowed by the administrator:
 
-Команда записывает список в `/etc/n-bots/sentinel-restart.json` и создаёт правило polkit
-`/etc/polkit-1/rules.d/49-n-bots-sentinel.rules`, которое разрешает пользователю `nbots` только перезапуск только
-перечисленных служб. Служебные единицы (systemd, dbus, polkit, SSH, `n-bot@sentinel`) разрешить нельзя.
+    sudo nbots sentinel allow nginx docker
 
-## Заметки
+This writes /etc/n-bots/sentinel-restart.json and creates a polkit rule. The nbots user can restart only listed services. Critical units such as systemd, dbus, polkit, SSH and Sentinel itself cannot be allowed.
 
-Команды: `/menu`, `/new`, `/list`, `/reminders`, `/id`. Текст заметок хранится на сервере в
-`/var/lib/n-bots/notes/notes.json`; файлы и фотографии сохраняются как ссылки Telegram (`file_id`), сами файлы
-остаются в Telegram. Теги задаются знаком `#`. Напоминания поддерживают повтор («каждый понедельник в 10»).
+## Notes
+
+Commands: /menu, /new, /list, /reminders and /id.
+
+Text notes are stored in /var/lib/n-bots/notes/notes.json. Files and photos are stored as Telegram file_id references; the actual media remains on Telegram. Use #tags to organize notes. Reminders support recurring schedules.
 
 ## n.music
 
-Команды: `/menu`, `/cover`, `/lyrics`, `/audio`, `/uwu`, `/id`. Полные тексты песен бот не выдаёт из-за
-авторского права: только ссылки и, при наличии ключа, короткий фрагмент.
+Commands: /menu, /cover, /lyrics, /audio, /uwu and /id.
 
-Для работы с аудио требуется файл `cookies.txt` (в репозитории находится только пустой шаблон; существующий файл
-установщик не перезаписывает), а также `yt-dlp`, Deno и ffmpeg. Мастер `sudo nbots music setup` проверяет и
-настраивает окружение; `sudo nbots music doctor` выводит диагностику; `sudo nbots music bench [запрос]`
-измеряет скорость на конкретном сервере. Файл cookies экспортируется из браузера в формате Netscape и не должен
-попадать в репозиторий: он даёт доступ к аккаунту, рекомендуется использовать отдельный аккаунт.
+The bot does not provide full copyrighted song lyrics. It provides links and, when configured, a short preview.
 
-Режим uwu — необязательный стилистический режим (команда `/uwu`, кнопка или параметр `uwu`): ответы приобретают
-шуточную, подчёркнуто дружелюбную манеру. По умолчанию режим выключен; код, ссылки и числа он не изменяет.
+Audio features require a cookies.txt file, yt-dlp, Deno and ffmpeg. Use sudo nbots music setup to configure the environment, sudo nbots music doctor for diagnostics and sudo nbots music bench [QUERY] to measure performance.
 
-Подробное описание n.music приведено в разделе n.bots [корневого README](../README.md).
+Export cookies in Netscape format. Do not commit the cookies file: it grants access to the account. A separate account is recommended.
 
-## Бот «Сайт»
+The optional uwu style changes the tone of bot replies. It is disabled by default and does not alter code, links or numbers.
 
-Рассчитан на сайт, данные которого хранятся в JSON-файлах в репозитории GitHub. Бот записывает только в
-`data/arts.json`, `data/photos.json`, `data/music.json` и `img/uploads/`; список путей зафиксирован в коде,
-остальные файлы репозитория бот изменить не может. Каждая загрузка выполняется одним коммитом (изображение и
-JSON вместе), поэтому сайт пересобирается один раз.
+## Website bot
 
-Команды: `/menu`, `/art`, `/photo`, `/music`, `/edit`, `/id`.
+The bot is designed for websites whose content is stored in JSON files in a GitHub repository. It can write only to data/arts.json, data/photos.json, data/music.json and img/uploads/. The allowed paths are fixed in the code.
 
-- Арт и фото: изображение, название, описание, дата (кнопка «Сегодня»; допустимы `28.11` и «вчера»), карточка,
-  подтверждение загрузки. Любой шаг можно пропустить. Изображения рекомендуется отправлять как файл:
-  Telegram сжимает фотографии. Формат HEIC не принимается.
-- Музыка: исполнитель, альбом (существующий или новый: название, год, обложка), треки строками
-  `Название | ссылка`. Дубликаты по ссылке пропускаются.
-- Правка: список последних артов и фото; можно изменить название, описание, дату, место и подпись или удалить
-  запись (файл изображения остаётся в репозитории). Символ `-` очищает поле.
-- Изображение, присланное без нажатия кнопки, уточняет, куда его добавить.
-- При параллельном коммите (например, из админ-панели) бот перечитывает данные и повторяет запись.
-- При наличии Pillow изображения шире 2400 пикселей уменьшаются.
+Each upload is published as one commit containing both the image and JSON update, so the website rebuilds once.
 
-## Управление
+Commands: /menu, /art, /photo, /music, /edit and /id.
 
-Клавиши менеджера: `C` настроить, `S` запустить, `X` остановить, `R` перезапустить, `L` журнал, `T` проверка
-связи, `D` удалить токен, `A` добавить собственный бот, `K` удалить собственный бот.
+- Artwork and photo uploads include an image, title, description, date and confirmation. Any optional step can be skipped. Send images as files to avoid Telegram photo compression. HEIC is not supported.
+- Music entries include artist, album (existing or new) and tracks in Title | URL format. Duplicate URLs are skipped.
+- Recent artwork and photos can be edited or removed. Removing a record does not delete the image file from the repository. Use - to clear a field.
+- An image sent without choosing an action triggers a prompt asking where it should be added.
+- If another commit is pushed concurrently, the bot reloads the data and retries.
+- When Pillow is installed, images wider than 2400 px are resized.
 
-Команды:
+## Manager and commands
 
-| Команда | Действие |
+Manager shortcuts: C configure, S start, X stop, R restart, L logs, T test connection, D remove token, A add custom bot, K remove custom bot.
+
+| Command | Action |
 |---|---|
-| `nbots` | Интерактивный менеджер |
-| `nbots list` | Состояние ботов |
-| `nbots start\|stop\|restart ID` | Управление службой |
-| `nbots logs ID [N]` | Последние N строк журнала |
-| `nbots run ID` | Запуск бота в текущем терминале (отладка) |
-| `nbots new` | Добавить собственный бот |
-| `nbots sentinel allow СЛУЖБЫ` | Разрешить Сторожу перезапуск служб |
-| `nbots music setup\|doctor\|bench` | Мастер, диагностика и замер n.music |
-| `nbots proxy [off]` | Настроить или отключить общий HTTP-прокси |
-| `nbots version` | Версия |
+| nbots | Interactive manager |
+| nbots list | Bot status |
+| nbots start\|stop\|restart ID | Manage a service |
+| nbots logs ID [N] | Show the last N log lines |
+| nbots run ID | Run a bot in the current terminal for debugging |
+| nbots new | Add a custom bot |
+| nbots sentinel allow SERVICES | Allow Sentinel to restart selected services |
+| nbots music setup\|doctor\|bench | n.music setup, diagnostics and benchmark |
+| nbots proxy [off] | Configure or disable the shared HTTP proxy |
+| nbots version | Show version |
 
-Мобильный режим интерфейса включается автоматически для узких окон терминала.
+The terminal interface automatically switches to a compact layout in narrow windows.
 
-### Общий HTTP-прокси
+### Shared HTTP proxy
 
-Команда `sudo nbots proxy` настраивает HTTP-прокси с поддержкой HTTPS CONNECT: указываются хост, порт и при
-необходимости логин и пароль. Перед сохранением проверяется соединение с Telegram. Настройка применяется при
-проверке токена, в работе ботов, при отправке и скачивании файлов; работающие боты перезапускаются
-автоматически. Команда `sudo nbots proxy off` отключает прокси. Конфигурация хранится в
-`/etc/n-suite/proxy.json` (права `640`, владелец `root:nbots`).
+Run sudo nbots proxy to configure an HTTP proxy with HTTPS CONNECT support. Set the host, port and optional username/password. The connection to Telegram is tested before saving.
 
-## Расположение файлов
+The proxy is used for token validation, bot requests and media uploads/downloads. Running bots restart automatically after a proxy change. Disable it with sudo nbots proxy off.
 
-| Путь | Назначение |
+Configuration: /etc/n-suite/proxy.json (mode 640, owner root:nbots).
+
+## File locations
+
+| Path | Purpose |
 |---|---|
-| `/opt/n-suite/current` | Установленная версия |
-| `/etc/n-bots/bots/*.json` | Токены и параметры ботов (права `640`, владелец `root:nbots`) |
-| `/etc/n-bots/sentinel-restart.json` | Список служб, доступных для перезапуска из Сторожа |
-| `/etc/n-suite/proxy.json` | Общий HTTP-прокси |
-| `/var/lib/n-bots/` | Состояние ботов: заметки, кэш и настройки n.music, настройки, изменяемые из чата |
-| `/etc/systemd/system/n-bot@.service` | Шаблон службы; экземпляры называются `n-bot@ID` |
+| /opt/n-suite/current | Installed release |
+| /etc/n-bots/bots/*.json | Bot tokens and settings (mode 640, root:nbots) |
+| /etc/n-bots/sentinel-restart.json | Services Sentinel may restart |
+| /etc/n-suite/proxy.json | Shared HTTP proxy settings |
+| /var/lib/n-bots/ | Bot state, Notes, n.music cache and chat settings |
+| /etc/systemd/system/n-bot@.service | systemd unit template |
 
-## Безопасность
+## Security
 
-- Боты работают только в личных чатах и только для ID из белого списка; остальным пользователям отвечают лишь на `/id`.
-- Службы запускаются от пользователя `nbots` с ограничениями systemd (`NoNewPrivileges`, `ProtectSystem=strict`,
-  `ProtectHome` и другие).
-- Сторож получает группы `adm` и `systemd-journal` только на чтение.
-- Токены в журналах и выводе маскируются.
+- Bots operate only in private chats and only for IDs on the allowlist. Other users receive responses only to /id.
+- Services run as the nbots user with systemd restrictions such as NoNewPrivileges, ProtectSystem=strict and ProtectHome.
+- Sentinel reads adm and systemd-journal groups; it does not need write access.
+- Tokens are masked in logs and command output.
 
-Подробное описание модели безопасности набора: [docs/SECURITY.md](../docs/SECURITY.md).
+See the suite [security model](../docs/SECURITY.md).
 
-## Диагностика
+## Troubleshooting
 
-| Симптом | Что проверить |
+| Symptom | Check |
 |---|---|
-| Бот не отвечает | `sudo nbots logs ID`; присутствует ли Telegram ID в белом списке (команда `/id`); действителен ли токен (ошибка 401 останавливает бота) |
-| Telegram недоступен с сервера | Настройте прокси: `sudo nbots proxy` |
-| Бот «Сайт» сообщает об отсутствии права записи | У GitHub-токена нет права Contents: Read and write на репозиторий сайта |
-| Загруженных материалов нет на сайте | Дождитесь пересборки сайта (несколько минут); проверьте раздел «Статус» и ссылку на коммит |
-| n.music не находит yt-dlp | `sudo nbots music doctor`, затем `sudo nbots music setup` |
-| Нет кнопки «Перезапустить» | Служба не разрешена: `sudo nbots sentinel allow СЛУЖБА`; установлен ли polkit |
+| Bot does not respond | sudo nbots logs ID; check the Telegram allowlist and token |
+| Telegram is unreachable | Configure a proxy with sudo nbots proxy |
+| Website bot cannot write | Grant the GitHub token Contents: Read and write access to the website repository |
+| Uploaded content is missing | Wait for the website rebuild and check the commit link in the bot status |
+| n.music cannot find yt-dlp | Run sudo nbots music doctor, then sudo nbots music setup |
+| Sentinel has no Restart action | Allow the service and verify that polkit is installed |
 
-Ограничения: Telegram передаёт боту файлы размером до 20 МБ; сайт пересобирается через несколько минут после
-коммита.
+Telegram bot uploads are limited to 20 MB. Website rebuilds may take several minutes after a commit.
 
-## Обновление и удаление
+## Updates and removal
 
-```bash
-sudo nsuite update
-```
+    sudo nsuite update
 
-Удаление: `sudo ./uninstall.sh` (токены сохраняются) или `sudo ./uninstall.sh --purge`.
+Remove with sudo ./uninstall.sh. Add --purge to remove stored tokens and configuration.
 
-## Состав каталога и тесты
+## Tests
 
-Каталог `n-bots/` содержит менеджер и боты. Библиотеки n.ui и n.proxy берутся из соседних каталогов
-репозитория. Тесты:
+Run from the n.bots directory:
 
-```bash
-python3 -m unittest discover -s tests
-```
+    python3 -m unittest discover -s tests
 
-## См. также
-
-- [Обзор набора n.suite](../README.md)
-- [Архитектура](../docs/ARCHITECTURE.md)
-- [Установка](../docs/INSTALL.md)
-- [Безопасность](../docs/SECURITY.md)
+See also: [suite overview](../README.md), [architecture](../docs/ARCHITECTURE.md), [installation](../docs/INSTALL.md) and [security](../docs/SECURITY.md).

@@ -1,141 +1,126 @@
-# Установка и обновление
+# Installation and Updates
 
-Документ описывает установку n.suite на сервер, первичную настройку, обновление и удаление.
+This guide covers installing n.suite on a server, initial setup, updates and removal.
 
-## Требования
+## Requirements
 
-- Ubuntu 22.04 или 24.04;
-- Python 3.10 или новее (устанавливается вместе с системой);
-- права `sudo` (root);
-- для установки без клона: `git` и `ca-certificates` (при запуске `get.sh` на сервере с `apt-get` они доустанавливаются автоматически).
+- Ubuntu 22.04 or 24.04.
+- Python 3.10 or newer (included with the system).
+- sudo privileges (root).
+- For installation without cloning: git and ca-certificates. When get.sh runs on an apt-get-based server, missing packages are installed automatically.
 
-Внешние Python-пакеты не требуются: используется только стандартная библиотека. Необязательные системные пакеты (nginx, certbot, ufw, ffmpeg и другие) перечислены в манифесте набора и проверяются командой `nsuite doctor`.
+No external Python packages are required. Optional system packages (nginx, certbot, ufw, ffmpeg and others) are listed in the suite manifest and checked by nsuite doctor.
 
-## Способ 1. Установка без клона (`get.sh`)
+## Method 1: Install without cloning (get.sh)
 
-Скачивается только то, что выбрано. Исходники кэшируются в `/var/cache/n-suite/src` (путь можно изменить переменной `NSUITE_SRC`).
+Only the selected components are downloaded. Source files are cached in /var/cache/n-suite/src; set NSUITE_SRC to change this path.
 
-```bash
-# выбранные программы
-curl -fsSL https://raw.githubusercontent.com/northlinng/n.suite/main/get.sh | sudo bash -s -- mail bots
+    # Selected programs
+    curl -fsSL https://raw.githubusercontent.com/northlinng/n.suite/main/get.sh | sudo bash -s -- mail bots
 
-# все программы
-curl -fsSL https://raw.githubusercontent.com/northlinng/n.suite/main/get.sh | sudo bash -s -- --all
+    # All programs
+    curl -fsSL https://raw.githubusercontent.com/northlinng/n.suite/main/get.sh | sudo bash -s -- --all
 
-# без аргументов: мастер настройки сервера (требуется терминал)
-curl -fsSL https://raw.githubusercontent.com/northlinng/n.suite/main/get.sh | sudo bash
-```
+    # No arguments: launch the server setup wizard (requires a terminal)
+    curl -fsSL https://raw.githubusercontent.com/northlinng/n.suite/main/get.sh | sudo bash
 
-Порядок работы скрипта:
+The script:
 
-1. при необходимости доустанавливает `git`, `ca-certificates`, `python3`;
-2. загружает репозиторий с параметрами `--depth 1 --filter=blob:none --sparse` и добавляет каталоги `n.ui` и `n.core`;
-3. определяет, какие каталоги нужны выбранным программам, и докачивает только их;
-4. устанавливает менеджер набора `nsuite`;
-5. запускает `nsuite install <программы>` либо, если аргументов нет, `nsuite setup`.
+1. Installs git, ca-certificates and python3 if required.
+2. Fetches the repository with --depth 1 --filter=blob:none --sparse and adds n.ui and n.core.
+3. Resolves the directories required by the selected programs and downloads only those directories.
+4. Installs the nsuite manager.
+5. Runs nsuite install PROGRAMS or, when no arguments were supplied, nsuite setup.
 
-Адрес репозитория можно переопределить переменной `NSUITE_URL`.
+Override the repository URL with NSUITE_URL.
 
-## Способ 2. Установка из клона
+## Method 2: Install from a clone
 
-```bash
-git clone https://github.com/northlinng/n.suite && cd n.suite
-sudo ./install.sh                # интерактивный выбор программ
-sudo ./install.sh mail bots      # выбранные программы
-sudo ./install.sh --all          # все программы
-./install.sh status              # что установлено и какие версии
-./install.sh list                # что входит в набор
-```
+    git clone https://github.com/northlinng/n.suite
+    cd n.suite
+    sudo ./install.sh                # Interactive program selection
+    sudo ./install.sh mail bots      # Selected programs
+    sudo ./install.sh --all          # All programs
+    ./install.sh status              # Installed programs and versions
+    ./install.sh list                # Available suite components
 
-Зависимости между программами разрешаются автоматически: например, при установке `bots` будут установлены `n.ui` и `n.proxy`.
+Component dependencies are resolved automatically. For example, installing bots also installs n.ui and n.proxy.
 
-## Мастер настройки нового сервера (`nsuite setup`)
+## New-server setup wizard (nsuite setup)
 
-Мастер выбирает набор программ и базовые параметры сервера, показывает план и выполняет его.
+The wizard selects programs and basic server settings, displays a plan and then applies it.
 
-Наборы программ:
-
-| Набор | Состав |
+| Preset | Components |
 |---|---|
-| Минимальный (`min`) | stk, exp |
-| Веб-сервер (`web`) | stk, exp, panel |
-| Всё (`all`) | stk, exp, mail, bots, panel |
+| Minimal (min) | stk, exp |
+| Web server (web) | stk, exp, panel |
+| Everything (all) | stk, exp, mail, bots, panel |
 
-Настраиваемые параметры сервера: файрвол ufw (порт SSH открывается заранее), fail2ban, автообновления безопасности (`unattended-upgrades`), открытие портов 80 и 443, имя сервера, часовой пояс, домен, имя администратора, файл подкачки (1–16 ГБ). Домен и имя администратора сохраняются в общий конфиг `/etc/n-suite/config.json`.
+Server settings include ufw (the SSH port is opened first), fail2ban, unattended security updates, ports 80 and 443, hostname, timezone, domain, administrator name and a 1–16 GB swap file. The domain and administrator name are stored in /etc/n-suite/config.json.
 
-Ответы сохраняются в профиль JSON, который можно применить на другом сервере:
+Answers can be saved to a JSON profile and applied to another server:
 
-```bash
-sudo nsuite setup --config profile.json      # применить профиль
-sudo nsuite setup -y --config profile.json   # без подтверждений
-sudo nsuite setup --dry-run                  # показать план, ничего не меняя
-```
+    sudo nsuite setup --config profile.json
+    sudo nsuite setup -y --config profile.json
+    sudo nsuite setup --dry-run
 
-Профиль проверяется перед применением: неизвестные поля, программы и опции отклоняются с сообщением об ошибке. Если шаг завершился ошибкой, остальные команды этого шага не выполняются (в том числе включение ufw).
+Profiles are validated before application. Unknown fields, programs and options are rejected. If a step fails, the remaining commands in that step are not executed, including enabling ufw.
 
-## Общие настройки (`nsuite config`)
+## Shared settings (nsuite config)
 
-```bash
-nsuite config                          # меню или список
-nsuite config get domain
-sudo nsuite config set domain example.com
-sudo nsuite config unset domain
-```
+    nsuite config
+    nsuite config get domain
+    sudo nsuite config set domain example.com
+    sudo nsuite config unset domain
 
-Ключи: `domain` (домен), `admin` (имя администратора), `notify` (`on` или `off`: события набора для Сторожа).
+Supported keys: domain, admin and notify (on or off; controls suite events delivered by Sentinel).
 
-## Установка отдельных программ
+## Installing individual programs
 
-```bash
-sudo nsuite install stk exp
-sudo nsuite install panel -o local-only        # опции программы
-sudo nsuite install mail -o no-service
-sudo nsuite install --all --dry-run            # только показать план
-```
+    sudo nsuite install stk exp
+    sudo nsuite install panel -o local-only
+    sudo nsuite install mail -o no-service
+    sudo nsuite install --all --dry-run
 
-Ключ `-y` отключает вопросы о доустановке зависимостей. Опции описаны в манифесте: `n.mail` — `no-service`; `n.panel` — `no-service`, `local-only`.
+The -y option skips dependency-installation prompts. Program options are defined in the manifest: n.mail supports no-service; n.panel supports no-service and local-only.
 
-## Расположение файлов
+## File locations
 
-| Путь | Назначение |
+| Path | Purpose |
 |---|---|
-| `/opt/<имя>/releases/<версия>` | установленный выпуск программы (версия в машинной записи, например `1.0+25`) |
-| `/opt/<имя>/current` | символическая ссылка на активный выпуск |
-| `/usr/local/bin/<команда>` | запускающие скрипты команд |
-| `/etc/n-suite/config.json` | общий конфиг набора |
-| `/etc/n-suite/installed.json` | реестр установленных программ |
-| `/var/cache/n-suite/src` | кэш исходников для установки и обновления |
-| `/var/lib/n-suite/events` | очередь событий для Сторожа |
+| /opt/<name>/releases/<version> | Installed program release (for example, 1.0+25) |
+| /opt/<name>/current | Symlink to the active release |
+| /usr/local/bin/<command> | Command launchers |
+| /etc/n-suite/config.json | Shared suite configuration |
+| /etc/n-suite/installed.json | Installed-program registry |
+| /var/cache/n-suite/src | Source cache for installation and updates |
+| /var/lib/n-suite/events | Event queue for Sentinel |
 
-Каталоги программ: `/opt/n-core`, `/opt/n-vps-stk`, `/opt/n-exp`, `/opt/n-mail`, `/opt/n-suite` (n.bots), `/opt/n-panel`. Если команда с таким именем уже существует и не принадлежит набору, установщик завершается без изменений.
+Application directories include /opt/n-core, /opt/n-vps-stk, /opt/n-exp, /opt/n-mail, /opt/n-suite (n.bots) and /opt/n-panel. If a command with the same name already exists and is not owned by the suite, the installer exits without making changes.
 
-Состояние установки определяется по `/opt/<имя>/current`, а не только по реестру, поэтому программы, установленные до появления единого установщика, также определяются корректно.
+Installation state is determined from /opt/<name>/current, not only from the registry. Programs installed before the unified installer are therefore detected as well.
 
-## Обновление
+## Updating
 
-```bash
-sudo nsuite update              # все установленные программы, из последнего релиза GitHub
-sudo nsuite update mail         # выбранные программы
-sudo nsuite update --main       # из ветки main (до выпуска релиза)
-sudo nsuite update --dry-run    # показать план
-```
+    sudo nsuite update
+    sudo nsuite update mail
+    sudo nsuite update --main
+    sudo nsuite update --dry-run
 
-- По умолчанию берётся тег последнего релиза GitHub. Если релизов ещё нет, используется ветка `main`. При сбое связи с GitHub команда завершается ошибкой и не подменяет релиз содержимым `main`.
-- Обновляются только программы, у которых версия в источнике выше установленной. Понижение версии не выполняется.
-- Каждая версия ставится в отдельный каталог `releases/<версия>`, ссылка `current` переключается атомарно; при провале самопроверки установщик возвращает предыдущий выпуск.
+- By default, the latest GitHub release tag is used. If no releases exist yet, the main branch is used. If GitHub cannot be reached, the command fails instead of replacing a release with unverified main-branch contents.
+- Only programs with a source version newer than the installed version are updated. Downgrades are not performed.
+- Each version is installed into its own releases/<version> directory. The current symlink is switched atomically; if the self-test fails, the previous release is restored.
 
-## Проверка зависимостей
+## Dependency checks
 
-```bash
-nsuite doctor                  # проверить
-sudo nsuite doctor --fix -y    # доустановить недостающее через apt-get
-```
+    nsuite doctor
+    sudo nsuite doctor --fix -y
 
-## Удаление
+The --fix option installs missing system packages through apt-get.
 
-```bash
-sudo nsuite remove mail            # удалить программу
-sudo nsuite remove mail --purge    # вместе с настройками
-```
+## Removal
 
-Менеджер набора удаляется скриптом `n.core/uninstall.sh`. Он удаляет `/opt/n-core` и команды `nsuite`, `nhelp`, но не затрагивает программы набора. Ключ `--purge` дополнительно удаляет `/etc/n-suite` и `/var/cache/n-suite`.
+    sudo nsuite remove mail
+    sudo nsuite remove mail --purge
+
+The suite manager is removed with n.core/uninstall.sh. It removes /opt/n-core and the nsuite and nhelp commands, but does not remove other suite applications. The --purge option also removes /etc/n-suite and /var/cache/n-suite.

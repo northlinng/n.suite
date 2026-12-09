@@ -90,6 +90,20 @@ class _Fake:
         return (self.w, self.h)
 
 
+class RenderTests(unittest.TestCase):
+    def test_same_frame_is_not_sent_twice(self):
+        term = ui.Term.__new__(ui.Term)
+        sent = []
+        term._w, term.size, term._sync_mouse, term.resized = sent.append, lambda: (40, 3), lambda: None, False
+        term.render(["a"])
+        term.render(["a"])
+        self.assertEqual(len(sent), 1)
+        term.render(["b"])
+        term.resized = True
+        term.render(["b"])
+        self.assertEqual(len(sent), 3)
+
+
 class StyleTests(unittest.TestCase):
     def setUp(self):
         self.old = ui.COLOR, ui.UNICODE

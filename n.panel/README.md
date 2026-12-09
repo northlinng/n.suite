@@ -1,142 +1,146 @@
-# n.panel
+# n.panel 1.0 (Build 13)
 
-Версия: 1.0 (Build 13). Входит в набор [n.suite](../README.md).
+English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
-Веб-панель управления сервером в виде рабочего стола. Основная тема тёмная, в палитре n.ui; доступны темы в стиле Windows XP и 98/ME. Панель использует только стандартную библиотеку Python, не загружает внешних файлов и не выполняет сетевых запросов к сторонним ресурсам. Интерфейс открывается в любом браузере, в том числе на телефоне: окна разворачиваются на весь экран, кнопки крупные, долгое нажатие заменяет правую кнопку мыши.
+A web-based server control panel designed as a desktop environment. The default theme uses the n.ui palette; Windows XP and Windows 98/ME-inspired themes are also available.
 
-## Требования
+The panel uses only the Python standard library, loads no external assets and makes no requests to third-party services. It works in desktop and mobile browsers, with maximized windows, large controls and long-press support.
 
-- Debian или Ubuntu (раздел обновлений использует apt), Python 3.10 или новее, права `sudo`.
-- Для вкладок сети: `iproute2` (команда `ss`); для файрвола: `ufw`; для планировщика: `cron`. Установщик набора предлагает недостающие пакеты (`nsuite doctor --fix`).
+Included in [n.suite](../README.md).
 
-## Установка
+## Requirements
 
-```bash
-sudo nsuite install panel
-```
+- Debian or Ubuntu, Python 3.10+ and sudo.
+- apt is used by the updates section.
+- Optional tools: iproute2 (ss) for network information, ufw for firewall management and cron for scheduled tasks.
+- Install missing suite dependencies with sudo nsuite doctor --fix.
 
-Из каталога программы:
+## Installation
 
-```bash
-sudo bash install.sh   # -y: без вопросов, создаёт учётную запись «admin» со случайным паролем;
-                       # --no-service: без службы systemd;
-                       # --ip АДРЕС: внешний адрес для сертификата;
-                       # --local-only: только 127.0.0.1, без HTTPS
-```
+    sudo nsuite install panel
 
-Установщик копирует программу в `/opt/n-panel`, запускает службу `n-panel`, выполняет самопроверку и при сбое восстанавливает предыдущую версию. Если учётных записей нет, предлагается создать первую; позднее: `sudo npanel passwd ИМЯ`. Подробнее: [docs/INSTALL.md](../docs/INSTALL.md).
+Direct installation:
 
-## Доступ
+    sudo bash install.sh
 
-По умолчанию установщик настраивает HTTPS на порту 8765 с самоподписанным сертификатом. Адрес: `https://АДРЕС_СЕРВЕРА:8765`. При первом обращении браузер предупредит о сертификате: сверьте отпечаток SHA-256 (его показывает установщик; повторно: `openssl x509 -in /etc/n-panel/tls/cert.pem -noout -fingerprint -sha256`). Если сервер расположен у облачного провайдера, откройте входящий TCP-порт 8765 в группе безопасности; на самом сервере правило ufw создаёт установщик.
+Options include -y (no prompts; creates an admin account with a random password), --no-service (no systemd service), --ip ADDRESS (external address for the certificate) and --local-only (bind to 127.0.0.1 without HTTPS).
 
-### Вход по ключу SSH
+The installer places the application in /opt/n-panel, creates the n-panel service, runs a self-test and restores the previous release if the test fails. If no panel accounts exist, it offers to create the first one. Later, use sudo npanel passwd USER.
 
-На странице входа выберите файл приватного ключа Ed25519 (`id_ed25519`). Сервер отправляет одноразовую строку, браузер подписывает её на устройстве пользователя, сервер проверяет подпись по публичным ключам учётной записи. Приватный ключ на сервер не передаётся и не сохраняется.
+See the suite [installation guide](../docs/INSTALL.md).
 
-- Установщик добавляет ключи Ed25519 из `/root/.ssh/authorized_keys` первой учётной записи и отключает вход по паролю.
-- Ключи с парольной фразой панелью не поддерживаются. Создайте отдельный ключ: `ssh-keygen -t ed25519 -N '' -f panel_key`, затем на сервере `sudo npanel addkey admin panel_key.pub` (или раздел «Панель управления», «Безопасность», «Ключи SSH для входа»). Файл `panel_key` храните только на своём устройстве.
-- Вход по паролю включается и отключается командой `sudo npanel password on|off` или переключателем в настройках. Если доступ потерян, подключитесь по SSH и выполните `sudo npanel password on`.
-- Запрос на подпись одноразовый и действует 60 секунд. После 5 неудачных попыток вход с адреса блокируется на возрастающее время.
+## Access
 
-### Время сеанса
+By default, the installer configures HTTPS on port 8765 with a self-signed certificate. Open https://SERVER_ADDRESS:8765.
 
-Сеанс закрывается через 10 минут без действий пользователя (учитываются нажатия и касания; обновление графиков сеанс не продлевает) и через 60 секунд после закрытия вкладки. Вкладка отправляет сигнал активности каждые 10 секунд; на телефоне свёрнутый браузер может приостановиться, и тогда сеанс закроется через минуту. Значения задаются параметрами `idle_minutes` и `leave_seconds` (раздел «Панель управления», «Безопасность»).
+On first access, the browser warns about the certificate. Verify its SHA-256 fingerprint using the value shown by the installer, or run:
 
-### Только локальный доступ
+    openssl x509 -in /etc/n-panel/tls/cert.pem -noout -fingerprint -sha256
 
-Установка с `--local-only` оставляет `127.0.0.1:8765` без HTTPS. Доступ через туннель: `ssh -L 8765:127.0.0.1:8765 ПОЛЬЗОВАТЕЛЬ@СЕРВЕР`, затем `http://127.0.0.1:8765`. Вход по ключу работает только по HTTPS или с localhost, поэтому в этом режиме используется пароль.
+If the server is hosted in a cloud provider, allow inbound TCP port 8765 in the provider security group. The installer configures ufw on the server.
 
-### Собственный домен и сертификат
+### SSH key login
 
-Вместо самоподписанного сертификата можно использовать nginx с сертификатом, выпущенным через certbot:
+Choose an Ed25519 private key file (id_ed25519) on the login page. The server sends a one-time challenge; the browser signs it locally, and the server verifies the signature against the account's public keys. The private key is never uploaded or stored on the server.
 
-```nginx
-server {
-    listen 443 ssl;
-    server_name panel.example.com;
-    # ssl_certificate и ssl_certificate_key добавит certbot
-    client_max_body_size 600m;
-    location / {
-        proxy_pass http://127.0.0.1:8765;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_read_timeout 300s;
-    }
-}
-```
+- The installer imports Ed25519 keys from /root/.ssh/authorized_keys for the first account and disables password login.
+- Encrypted private keys are not supported by the browser login flow. Create a dedicated key if needed and add its public key with sudo npanel addkey admin panel_key.pub.
+- Password login can be toggled with sudo npanel password on|off or in panel settings. If access is lost, connect over SSH and run sudo npanel password on.
+- Challenges expire after 60 seconds. Five failed attempts trigger an increasing lockout.
 
-Затем в панели («Панель управления», «Безопасность») добавьте `panel.example.com` в «Разрешённые имена сервера». Дополнительно можно ограничить доступ по IP-адресам (`allow` и `deny`) или защитить адрес паролем средствами nginx.
+### Session lifetime
 
-## Возможности
+Sessions expire after 10 minutes of inactivity and 60 seconds after the browser tab is closed. User input and touch interactions count as activity; background graph updates do not. Settings are idle_minutes and leave_seconds.
 
-| Окно | Назначение |
+### Local-only access
+
+Install with --local-only to bind to 127.0.0.1 without HTTPS. Use an SSH tunnel:
+
+    ssh -L 8765:127.0.0.1:8765 USER@SERVER
+
+Then open http://127.0.0.1:8765. SSH key login is available only over HTTPS or localhost; local-only mode uses password login.
+
+### Custom domain and certificate
+
+You can place nginx in front of the panel and use a certbot-issued certificate. Proxy requests to 127.0.0.1:8765, forward the Host and X-Forwarded-For headers, set X-Forwarded-Proto to https and allow uploads up to the configured size.
+
+Add the public panel domain to the **Allowed server names** setting in the panel. You can also restrict access by IP or protect the endpoint with nginx authentication.
+
+## Features
+
+| Window | Purpose |
 |---|---|
-| Мой компьютер | сведения о системе, память, диски, нагрузка и сеть в реальном времени, список вошедших |
-| Проводник | просмотр, правка текстовых файлов, загрузка перетаскиванием, скачивание, копирование, перенос, права и владелец, zip и tar.gz, поиск, корзина, размер папок |
-| Диспетчер задач | процессы, сигналы (завершить, принудительно, приостановить), графики |
-| Командная строка | команды от администратора с выводом в реальном времени, история, остановка, готовые команды |
-| Службы | systemd: запуск, остановка, автозапуск, подробности, журнал службы |
-| Пользователи и группы | создание, пароль, блокировка, удаление (с архивом домашней папки), группы, ключи SSH |
-| Сеть и безопасность | открытые порты, соединения, интерфейсы, файрвол ufw, ping и DNS |
-| Просмотр событий | journalctl и файлы `/var/log`, фильтры, подсветка ошибок, журнал действий панели, входы |
-| Планировщик заданий | cron пользователей с проверкой строк, системные задания, таймеры |
-| Программы и обновления | apt: обновления, установка и удаление с выводом в реальном времени; сайты nginx с проверкой конфигурации и откатом |
-| Панель управления | тема, сеанс, пароль, учётные записи панели, журнал действий, перезагрузка и выключение |
+| My Computer | System information, memory, disks, load, network and logged-in users |
+| File Explorer | Browse and edit text files, upload, download, copy, move, manage permissions, create archives, search and use Trash |
+| Task Manager | Processes, signals (terminate, force, pause) and graphs |
+| Command Line | Run administrator commands with live output, history, stop control and presets |
+| Services | Manage systemd services, autostart, status and logs |
+| Users and Groups | Create, password, lock and remove users; manage groups and SSH keys |
+| Network and Security | Listening ports, connections, interfaces, ufw, ping and DNS |
+| Event Viewer | journalctl and /var/log files, filters, error highlighting, panel audit log and login history |
+| Task Scheduler | User cron jobs, system jobs and timers |
+| Programs and Updates | apt updates, installation and removal with live output; nginx sites with validation and rollback |
+| Control Panel | Theme, session, password, panel accounts, audit log, reboot and shutdown |
 
-## Команды
+## Commands
 
-| Команда | Назначение |
+| Command | Purpose |
 |---|---|
-| `npanel serve [--host АДРЕС] [--port ПОРТ]` | запуск панели (обычно выполняется службой `n-panel`) |
-| `npanel passwd ИМЯ` | создать учётную запись или сменить пароль |
-| `npanel users` | список учётных записей панели |
-| `npanel remove ИМЯ` | удалить учётную запись |
-| `npanel addkey ИМЯ [ФАЙЛ.pub \| -]` | добавить публичный ключ Ed25519; `--from-authorized ФАЙЛ` берёт все ключи Ed25519 из `authorized_keys` |
-| `npanel keys ИМЯ`, `npanel delkey ИМЯ НОМЕР` | список ключей учётной записи, удаление ключа |
-| `npanel password on\|off` | разрешить или запретить вход по паролю (запретить можно, только если есть ключ) |
-| `npanel cert [АДРЕС ...]` | выпустить самоподписанный сертификат (по умолчанию на 10 лет) и показать отпечаток |
-| `npanel info` | адрес, настройки и состояние службы |
-| `npanel --version`, `npanel --selftest` | версия, самопроверка |
+| npanel serve [--host ADDRESS] [--port PORT] | Start the panel (normally managed by n-panel.service) |
+| npanel passwd USER | Create an account or change its password |
+| npanel users | List panel accounts |
+| npanel remove USER | Remove an account |
+| npanel addkey USER [FILE.pub] | Add an Ed25519 public key |
+| npanel keys USER | List account keys |
+| npanel delkey USER NUMBER | Remove a key |
+| npanel password on|off | Enable or disable password login; disabling requires an SSH key |
+| npanel cert [ADDRESS...] | Create a self-signed certificate and show its fingerprint |
+| npanel info | Show address, settings and service status |
+| npanel --version / --selftest | Version / installation self-test |
 
-## Конфигурация и пути
+## Configuration and paths
 
-| Путь | Содержимое |
+| Path | Contents |
 |---|---|
-| `/opt/n-panel` | программа |
-| `/etc/n-panel/config.json` | настройки |
-| `/etc/n-panel/tls/` | сертификат и ключ HTTPS |
-| `/var/lib/n-panel/` | данные: учётные записи, резервные копии файлов (`file-backups`) |
-| `/var/log/n-panel/audit.log` | журнал действий |
+| /opt/n-panel | Application files |
+| /etc/n-panel/config.json | Configuration |
+| /etc/n-panel/tls/ | HTTPS certificate and key |
+| /var/lib/n-panel/ | Accounts and file backups |
+| /var/log/n-panel/audit.log | Audit log |
 
-Параметры `config.json`: `host` (по умолчанию 127.0.0.1), `port` (8765), `tls`, `allow_password`, `idle_minutes` (10), `leave_seconds` (60), `allowed_hosts`, `max_upload_mb` (512), `shell_timeout` (600), `theme`. После изменения `host` или `port`: `sudo systemctl restart n-panel`.
+Important settings include host (default 127.0.0.1), port (8765), tls, allow_password, idle_minutes (10), leave_seconds (60), allowed_hosts, max_upload_mb (512), shell_timeout (600) and theme.
 
-## Безопасность
+After changing host or port, restart the service:
 
-Панель работает от имени администратора (root): любая её учётная запись предоставляет полный доступ к серверу. Общая модель безопасности набора: [docs/SECURITY.md](../docs/SECURITY.md). Меры панели:
+    sudo systemctl restart n-panel
 
-- вход по ключу Ed25519 (подпись в браузере) или по паролю; пароли хранятся в виде PBKDF2-SHA256, минимальная длина 10 символов; после 5 неверных попыток вход блокируется на возрастающее время;
-- сеанс в cookie с атрибутами `HttpOnly` и `SameSite=Strict`; все изменяющие запросы требуют токен CSRF и проверки `Origin`;
-- запросы с неизвестным именем сервера (`Host`) отклоняются (защита от DNS rebinding);
-- все изменения записываются в журнал `/var/log/n-panel/audit.log` (пользователь, адрес, действие);
-- системные папки нельзя удалить или переименовать; удалённое сначала попадает в корзину; перед правкой файла создаётся копия в `/var/lib/n-panel/file-backups`; перед включением файрвола порт SSH разрешается автоматически; изменения nginx проверяются и откатываются при ошибке;
-- нельзя удалить последнего администратора, пользователя с работающими процессами и собственную учётную запись.
+## Security
 
-## Диагностика
+The panel runs with administrator (root) privileges. Every panel account therefore has full server access. Do not create accounts for untrusted users.
 
-| Симптом | Что проверить |
+See the suite [security model](../docs/SECURITY.md). Panel safeguards include:
+
+- Ed25519 challenge-response login or password login. Passwords are stored as PBKDF2-SHA256 hashes with a minimum length of 10 characters.
+- Increasing lockout after repeated failed logins.
+- HttpOnly and SameSite=Strict session cookies; mutating requests require a CSRF token and Origin validation.
+- Requests with unknown Host values are rejected to mitigate DNS rebinding.
+- Every action is written to /var/log/n-panel/audit.log with the user, address and action.
+- Critical system directories cannot be deleted or renamed. Deleted files go to Trash first; file edits create backups.
+- SSH is allowed before enabling the firewall. nginx configuration is validated and rolled back if invalid.
+- The last administrator, users with running processes and the current account cannot be removed.
+
+## Troubleshooting
+
+| Symptom | Check |
 |---|---|
-| Страница не открывается | `sudo npanel info`; `systemctl status n-panel`; открыт ли порт 8765 в файрволе и в группе безопасности хостинга |
-| Вход по ключу недоступен | нужен HTTPS (или localhost); ключ Ed25519 без парольной фразы; публичный ключ добавлен: `sudo npanel keys ИМЯ` |
-| Потерян доступ при отключённом пароле | `sudo npanel password on` по SSH |
-| Ошибка «неизвестное имя сервера» | добавьте имя в «Разрешённые имена сервера» (`allowed_hosts`) |
-| Проверка установки | `npanel --selftest` |
+| Page does not open | sudo npanel info, systemctl status n-panel, port 8765 in host and cloud firewalls |
+| SSH key login unavailable | Use HTTPS or localhost; use an unencrypted Ed25519 key and verify it is installed with sudo npanel keys USER |
+| Locked out with password login disabled | Connect over SSH and run sudo npanel password on |
+| Unknown server name | Add the hostname to Allowed server names (allowed_hosts) |
+| Verify installation | npanel --selftest |
 
-## Ограничения
+The command-line window does not support interactive terminal programs such as nano, top or less. Use File Explorer for editing; use top -bn1 for a non-interactive process snapshot.
 
-Командная строка не поддерживает интерактивные программы (nano, top, less): для правки используйте Проводник, для top: `top -bn1`.
+Run tests with python3 -m unittest discover -s tests.
 
-Тесты: `python3 -m unittest discover -s tests`.
-
-Устройство набора: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Общее описание: [README.md](../README.md).
+Architecture: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Suite overview: [../README.md](../README.md).

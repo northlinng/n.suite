@@ -1,54 +1,50 @@
-# Участие в разработке
+# Contributing
 
-## Структура репозитория
+## Repository layout
 
-| Каталог | Содержимое |
+| Directory | Contents |
 |---|---|
-| `n.ui/` | библиотека интерфейса `nui`, манифест `n.ui/nui/suite.json` |
-| `n.proxy/` | библиотека `nproxy` |
-| `n.core/` | менеджер набора `nsuite` |
-| `n.stk/`, `n.exp/`, `n.mail/`, `n.bots/`, `n.panel/` | программы |
-| `tools/` | `run_tests.sh`, `noemoji.py`, `build_release.py` |
-| `docs/` | установка, архитектура, безопасность, выпуск релизов |
+| n.ui/ | Terminal UI library, manifest at n.ui/nui/suite.json |
+| n.proxy/ | Shared nproxy library |
+| n.core/ | Suite manager, nsuite |
+| n.stk/, n.exp/, n.mail/, n.bots/, n.panel/ | Applications |
+| tools/ | Test runner and release helpers |
+| docs/ | Installation, architecture, security and release documentation |
 
-У каждой программы есть собственные `install.sh`, пакет, каталог `tests/`, `README.md` и `CHANGELOG.md`. Подробнее: `docs/ARCHITECTURE.md`.
+Each application has its own install.sh, package, tests/, README.md and CHANGELOG.md. See docs/ARCHITECTURE.md for details.
 
-## Требования к коду
+## Code requirements
 
-- Python 3.10+, только стандартная библиотека; внешние пакеты не добавляются.
-- Интерфейс и сообщения на русском языке, обращение на «вы».
-- Эмодзи в коде и документации не используются. Исключения: сообщения ботов Telegram, значки папок и файлов в n.exp и в разделе прав STK. Правило проверяет `tools/noemoji.py`.
-- Версию программы меняют только в `__init__.py` пакета: `__version__` и `__build__`. Версия не записывается в `install.sh` и манифест.
-- Изменение интерфейса сопровождается проверкой на узком экране (режим desktop включается от 60 колонок).
+- Python 3.10+; use the standard library only. Do not add external Python dependencies.
+- The application interface and user-facing messages are currently in Russian; use formal address.
+- Do not use emoji in code or documentation. Exceptions are Telegram bot messages and documented file/folder icons in n.exp and STK permissions. The rule is checked by tools/noemoji.py.
+- Change an application's version only in its package __init__.py: update __version__ and __build__. Do not duplicate version values in install.sh or the manifest.
+- Test interface changes at narrow terminal widths. Desktop layout is enabled at 60 columns and above.
 
-## Тесты
+## Tests
 
-Все тесты набора:
+Run the complete test suite:
 
-```bash
-tools/run_tests.sh
-```
+    tools/run_tests.sh
 
-Тесты одной программы:
+Run tests for one application:
 
-```bash
-cd n.core && python3 -B -m unittest discover -s tests
-```
+    cd n.core && python3 -B -m unittest discover -s tests
 
-Часть тестов (STK, панель) рассчитана на окружение сервера; CI устанавливает `python3-pil`, `openssh-server` и `ufw` (см. `.github/workflows/tests.yml`). Перед отправкой изменений `tools/run_tests.sh` должен завершаться без ошибок.
+Some tests (STK and the web panel) require a server-like environment. CI installs python3-pil, openssh-server and ufw; see .github/workflows/tests.yml. Before submitting changes, tools/run_tests.sh must pass.
 
-## Коммиты
+## Commit conventions
 
-В ветке `main` история содержит только значимые изменения.
+The main branch should contain only meaningful changes.
 
-- Обычное обновление: `[ВЕРСИЯ] Update: краткое изложение изменений`, например `[1.0] Update: веб-панель получила раздел планировщика`.
-- Исправление: `[FIX - ВЕРСИЯ] Fix: что исправлено`, например `[FIX - 1.0] Fix: проверка сертификата использует общий домен`.
-- Исправления всегда объединяются (squash) в один коммит; промежуточные коммиты в `main` не попадают.
-- `ВЕРСИЯ` — версия набора из файла `VERSION`.
-- Коммиты создаются от имени автора изменения. Сторонние служебные подписи и теги в сообщения не добавляются.
+- Regular update: [VERSION] Update: short summary, for example [1.0] Update: add the scheduler section to the web panel.
+- Bug fix: [FIX - VERSION] Fix: what was fixed, for example [FIX - 1.0] Fix: validate certificates against the shared domain.
+- Squash related work into one commit before merging into main.
+- VERSION refers to the suite version stored in the VERSION file.
+- Commits must be authored by the person who made the change. Do not add unrelated service signatures or tags.
 
-Ветка `prototype` содержит завершённую историю разработки до сброса нумерации и не изменяется.
+The prototype branch preserves the development history from before version numbering was reset. Do not modify it.
 
-## Обращения
+## Reporting issues
 
-Об ошибках и предложениях сообщайте через Issues репозитория. О проблемах безопасности сообщайте только по порядку, описанному в `docs/SECURITY.md`.
+Use the repository Issues page for bugs and feature requests. Report security issues only through the process described in docs/SECURITY.md.

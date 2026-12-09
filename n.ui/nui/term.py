@@ -461,6 +461,8 @@ class NotInteractive(RuntimeError):
 class Term:
     """Управление терминалом: raw-режим, alt-screen, ввод клавиш, отрисовка кадров."""
 
+    _last = ""      # последний выведенный кадр
+
     def __init__(self) -> None:
         if not (sys.stdin.isatty() and sys.stdout.isatty()):
             raise NotInteractive("Интерактивный режим требует терминал (TTY).")
@@ -483,6 +485,7 @@ class Term:
         self._old = termios.tcgetattr(self.fd)
         tty.setcbreak(self.fd)
         self._w("\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[2J\x1b[H")
+        self._last = ""
         self._prev_winch = signal.signal(signal.SIGWINCH, lambda *_: setattr(self, "resized", True))
         self.active = True
 
@@ -569,7 +572,11 @@ class Term:
             buf.append(ln + RESET + ("\x1b[K" if vlen(ln) < w else ""))
             if i < h - 1:
                 buf.append("\r\n")
-        self._w("".join(buf))
+        out = "".join(buf)
+        # не гонять по SSH тот же кадр каждую секунду
+        if out != self._last or self.resized:
+            self._w(out)
+            self._last = out
         self.resized = False
 
     # — ввод —

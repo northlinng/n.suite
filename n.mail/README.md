@@ -1,119 +1,126 @@
-# n.mail
+# n.mail 1.0 (Build 12)
 
-Версия: 1.0 (Build 12). Входит в набор [n.suite](../README.md).
+English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
-Почтовый клиент в двух вариантах: веб-интерфейс (например, `webmail.example.com`) и терминальный клиент `nmail`. Программа работает поверх уже настроенных Postfix и Dovecot, не использует базу данных и внешние Python-пакеты (только стандартная библиотека).
+A mail client with both a web interface and a terminal application (nmail). It works with an existing Postfix and Dovecot installation. It does not use a database or external Python packages.
 
-## Требования
+Included in [n.suite](../README.md).
 
-- Ubuntu 22.04 или 24.04, Python 3.10 или новее, права `sudo` для установки.
-- Работающий Dovecot (IMAP) и Postfix (submission, порт 587). Если служба недоступна, `nmail` и веб-интерфейс сообщают об этом и подсказывают, что проверить.
-- Для веб-доступа из интернета: nginx и сертификат (например, certbot).
-- Установщик с ключом `-y` доустанавливает пакеты `dovecot-imapd` и `postfix`; их настройка выполняется отдельно.
+## Requirements
 
-## Установка
+- Ubuntu 22.04 or 24.04, Python 3.10+, and sudo for installation.
+- A working Dovecot IMAP service and Postfix submission service on port 587.
+- nginx and a TLS certificate (for example, from certbot) for public web access.
+- The installer can install dovecot-imapd and postfix with -y; their service configuration is a separate step.
 
-Через менеджер набора:
+## Installation
 
-```bash
-sudo nsuite install mail
-```
+Recommended:
 
-Из каталога программы:
+    sudo nsuite install mail
 
-```bash
-sudo bash install.sh               # программа и служба n-mail (127.0.0.1:8090)
-sudo bash install.sh --no-service  # только терминальный клиент
-sudo bash install.sh -y            # плюс установка недостающих пакетов через apt-get (или NSUITE_YES=1)
-```
+Direct installation:
 
-Подробнее об установке набора: [docs/INSTALL.md](../docs/INSTALL.md).
+    sudo bash install.sh               # Terminal client and n-mail service (127.0.0.1:8090)
+    sudo bash install.sh --no-service  # Terminal client only
+    sudo bash install.sh -y            # Also install missing packages through apt-get
 
-После установки выполните первоначальную настройку: `sudo nmail setup`. Установщик создаёт только пример конфигурации с доменом `example.com`; пока домен не указан, клиент сообщает о незавершённой настройке. Повторный запуск установщика выполняет обновление с сохранением конфигурации; при неудачной самопроверке восстанавливается предыдущая версия. Удаление: `sudo bash uninstall.sh` (`--purge` удаляет и `/etc/n-mail`).
+After installation, run sudo nmail setup. The installer creates an example configuration for example.com; the client reports that setup is incomplete until a real domain is configured.
 
-## Возможности
+Running the installer again updates the application and preserves configuration. If the self-test fails, the previous release is restored.
 
-- Папки: Входящие, Отправленные, Спам, Корзина.
-- Чтение писем, ответ, ответ всем, создание письма, вложения (лимит по умолчанию 20 МБ).
-- Удаление в корзину; из корзины удаление окончательное, с подтверждением.
-- Пометки «прочитано/непрочитано», перенос в спам и обратно.
-- Копия отправленного письма сохраняется в папке «Отправленные».
-- Горячие клавиши работают в русской раскладке; на узких экранах (менее 80 колонок) длинные поля переносятся.
-- В терминале загружаются последние около 100 писем папки.
+Remove with sudo bash uninstall.sh. Add --purge to also remove /etc/n-mail.
 
-## Команды
+See the suite [installation guide](../docs/INSTALL.md).
 
-| Команда | Назначение |
+## Features
+
+- Inbox, Sent, Spam and Trash folders.
+- Read, reply, reply all, compose and send messages with attachments (20 MB default limit).
+- Move messages to Trash; permanent deletion from Trash requires confirmation.
+- Mark messages as read or unread; move messages to or from Spam.
+- Sent messages are saved in the Sent folder.
+- Keyboard shortcuts support the Russian keyboard layout; long fields wrap on narrow terminals.
+- The terminal client loads approximately the latest 100 messages from a folder.
+
+## Commands
+
+| Command | Purpose |
 |---|---|
-| `nmail` | двухпанельный терминальный клиент |
-| `nmail setup` | первоначальная настройка (интерактивно или параметрами `--domain`, `--users`, `--imap-host`, `--smtp-host`) |
-| `nmail web` | запуск веб-сервера (обычно запускается systemd: `n-mail.service`) |
-| `nmail list [папка] [N]` | последние письма; папка: `inbox`, `sent`, `junk`, `trash` (по умолчанию `inbox`, 20 писем) |
-| `nmail send -t КОМУ [-s ТЕМА] [-a ФАЙЛ]...` | отправка письма; текст читается из стандартного ввода (для скриптов и cron) |
-| `nmail version` | версия |
-| `nmail --selftest` | самопроверка установки |
+| nmail | Two-pane terminal client |
+| nmail setup | Initial setup; supports --domain, --users, --imap-host and --smtp-host |
+| nmail web | Starts the web server (normally managed by n-mail.service) |
+| nmail list [folder] [N] | Lists recent messages; folders: inbox, sent, junk, trash |
+| nmail send -t RECIPIENT [-s SUBJECT] [-a FILE]... | Sends a message; body is read from standard input |
+| nmail version | Shows version |
+| nmail --selftest | Runs installation self-test |
 
-### Клавиши терминального клиента
+### Terminal shortcuts
 
-| Клавиша | Действие |
+| Key | Action |
 |---|---|
-| `↑` `↓` / `J` `K` | выбор письма; `PgUp`, `PgDn`, `Space` прокручивают текст |
-| `Tab`, `1`–`4` | папки: Входящие, Отправленные, Спам, Корзина |
-| `Enter` | открыть письмо на весь экран (`R` ответить, `A` вложения) |
-| `N` / `R` / `Shift+R` | новое письмо / ответить / ответить всем (текст правится в `$EDITOR`) |
-| `D` | удалить |
-| `M` / `S` | прочитано или непрочитано / в спам или обратно |
-| `A` / `U` / `Q` | сохранить вложения / обновить / выход |
+| Up / Down, J / K | Select a message; PgUp, PgDn and Space scroll the message |
+| Tab, 1–4 | Switch folders |
+| Enter | Open message (R to reply, A for attachments) |
+| N / R / Shift+R | Compose / reply / reply all |
+| D | Delete |
+| M / S | Mark read or unread / move to or from Spam |
+| A / U / Q | Save attachments / refresh / quit |
 
-Пароль запрашивается при запуске. Допустимые источники: `password` или `password_file` в `~/.config/nmail/config.toml` (файл с правами 600), переменная `NMAIL_PASSWORD`. Пример файла: `packaging/config.example.toml`.
+The password is requested at startup. It can be supplied through password or password_file in ~/.config/nmail/config.toml (file mode 600), or through NMAIL_PASSWORD. See packaging/config.example.toml.
 
-## Конфигурация и пути
+## Configuration
 
-Слои конфигурации (поздний перекрывает ранний):
+Configuration layers, from lowest to highest priority:
 
-1. значения по умолчанию (домен `example.com`, список пользователей пуст);
-2. `/etc/n-mail/config.json` (или файл из переменной `NMAIL_CONFIG`) — общий, используется веб-частью; пример: `packaging/config.example.json`;
-3. `~/.config/nmail/config.toml` — личный, только для терминального клиента.
+1. Built-in defaults (example.com; no allowed users).
+2. /etc/n-mail/config.json, or the path in NMAIL_CONFIG. Shared with the web client; see packaging/config.example.json.
+3. ~/.config/nmail/config.toml. Per-user settings for the terminal client only.
 
-Основные параметры: `domain`, `from_name`, `imap_host` и `imap_port` (по умолчанию 127.0.0.1:993), `smtp_host` и `smtp_port` (127.0.0.1:587, STARTTLS), `imap_verify` и `smtp_verify` (по умолчанию `false`: сертификат обычно выписан на публичное имя, а подключение идёт на 127.0.0.1), `allowed_users`, `page_size`, `max_attachment_mb`, `listen_host` и `listen_port` (127.0.0.1:8090), `secure_cookie`, `session_hours`. После правки файла: `sudo systemctl restart n-mail`.
+Important settings include domain, from_name, imap_host and imap_port (default 127.0.0.1:993), smtp_host and smtp_port (default 127.0.0.1:587 with STARTTLS), imap_verify, smtp_verify, allowed_users, page_size, max_attachment_mb, listen_host, listen_port, secure_cookie and session_hours.
 
-Служба: `systemctl status n-mail`, журнал: `journalctl -u n-mail -f`. Служба работает с `DynamicUser` и изоляцией systemd (`packaging/n-mail.service`).
+After editing the service configuration, restart it:
 
-### Публикация веб-интерфейса
+    sudo systemctl restart n-mail
 
-Во всех примерах замените `example.com` на свой домен.
+Check status with systemctl status n-mail and logs with journalctl -u n-mail -f. The service uses DynamicUser and systemd sandboxing (packaging/n-mail.service).
 
-1. DNS: создайте A-запись `webmail` с адресом сервера.
-2. nginx, шаг 1: файл `packaging/nginx-webmail-http.conf` скопируйте в `/etc/nginx/sites-available/webmail.example.com`, создайте ссылку в `sites-enabled`, выполните `sudo nginx -t && sudo systemctl reload nginx`.
-3. Сертификат: `sudo certbot certonly --webroot -w /var/www/letsencrypt -d webmail.example.com`.
-4. nginx, шаг 2: замените файл на `packaging/nginx-webmail.conf` (HTTPS, проксирование на порт 8090, ограничение частоты запросов на `/api/login`), выполните `nginx -t` и reload.
+## Publishing the web interface
 
-Основной сайт и почтовый сервер эти шаги не затрагивают.
+Replace example.com with your domain.
 
-## Безопасность
+1. Create a DNS A record for webmail pointing to the server.
+2. Install the HTTP nginx configuration from packaging/nginx-webmail-http.conf in sites-available, enable it and reload nginx after nginx -t succeeds.
+3. Obtain a certificate: sudo certbot certonly --webroot -w /var/www/letsencrypt -d webmail.example.com.
+4. Switch to packaging/nginx-webmail.conf, which enables HTTPS, proxies to port 8090 and rate-limits /api/login. Validate and reload nginx.
 
-Общая модель безопасности набора: [docs/SECURITY.md](../docs/SECURITY.md). Особенности n.mail:
+These steps do not change the main website or the mail server configuration.
 
-- Вход выполняется реальной попыткой авторизации в Dovecot; допускаются только пользователи из `allowed_users`. Пока список пуст, вход закрыт.
-- Сессия — случайный токен в подписанной cookie `HttpOnly; Secure; SameSite=Strict`. Пароль хранится только в памяти службы; перезапуск службы требует нового входа.
-- Блокировка подбора пароля: 5 неудачных попыток — блокировка на 15 минут (по адресу и по логину), дополнительно ограничение в nginx. Защита от CSRF: заголовок `X-NMail` и проверка `Origin`.
-- HTML-письма: белый список тегов, `iframe sandbox`, CSP. Скрипты, формы и фреймы удаляются; внешние изображения по умолчанию отключены (включаются кнопкой «Показать картинки»). Вложения всегда скачиваются и не открываются в браузере.
-- В терминале из писем удаляются управляющие символы.
-- Отправка выполняется через `127.0.0.1:587` (STARTTLS, логин и пароль). Тело письма кодируется в 7-bit, адреса допускаются только в ASCII или IDN (совместимость с `smtputf8_enable = no`).
+## Security
 
-## Диагностика
+See the suite [security model](../docs/SECURITY.md). n.mail-specific safeguards:
 
-| Симптом | Что проверить |
+- Login performs real authentication against Dovecot and is limited to allowed_users. An empty allowlist blocks login.
+- Sessions use signed HttpOnly, Secure and SameSite=Strict cookies. The service keeps the password in memory only; users must sign in again after a restart.
+- Five failed attempts trigger a 15-minute lockout by address and username; nginx adds another rate limit. POST requests require the X-NMail header and a matching Origin.
+- Incoming HTML is sanitized with an allowlist and sandboxed. Scripts, forms and frames are removed; remote images are disabled by default.
+- Attachments are downloaded rather than rendered in the browser. Terminal output strips control characters from messages.
+- Outgoing mail uses localhost:587 with STARTTLS and authentication. Message bodies are encoded as 7-bit; addresses must be ASCII or IDN-compatible.
+
+## Troubleshooting
+
+| Symptom | Check |
 |---|---|
-| Клиент сообщает о незавершённой настройке | выполните `sudo nmail setup`; укажите домен и пользователей |
-| Не удаётся войти в веб-интерфейс | `journalctl -u n-mail -f`; пользователь должен быть в `allowed_users`; после перезапуска службы вход нужен заново |
-| Сообщение о недоступности IMAP или SMTP | убедитесь, что Dovecot и Postfix установлены и запущены, проверьте хосты и порты в конфигурации |
-| Проверка установки | `nmail --selftest` |
+| Setup is incomplete | Run sudo nmail setup and configure the domain and allowed users |
+| Web login fails | Check journalctl -u n-mail -f, allowed_users and whether the service was restarted |
+| IMAP or SMTP unavailable | Verify that Dovecot and Postfix are installed and running; check configured hosts and ports |
+| Verify installation | Run nmail --selftest |
 
-## Тесты и ограничения
+Tests use mocked IMAP and SMTP services:
 
-Тесты используют имитацию IMAP и SMTP и не затрагивают сервер: `python3 -m unittest discover -s tests`; прогон терминала в pty: `python3 tests/tui_smoke.py`.
+    python3 -m unittest discover -s tests
+    python3 tests/tui_smoke.py
 
-Не поддерживаются: поиск по письмам, черновики, несколько аккаунтов, папки, кроме четырёх перечисленных.
+Not currently supported: message search, drafts, multiple accounts or folders beyond the four listed.
 
-Устройство набора: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Общее описание: [README.md](../README.md).
+Architecture: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Suite overview: [../README.md](../README.md).

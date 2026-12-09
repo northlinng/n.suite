@@ -1,60 +1,62 @@
-# Безопасность
+# Security
 
-## Модель угроз
+## Threat model
 
-n.suite предназначен для одного небольшого сервера, которым управляют доверенные администраторы.
+n.suite is designed for a single small server managed by trusted administrators.
 
-- STK и `nsuite` выполняются с правами root. Не предоставляйте `sudo` людям, которым вы не доверяете.
-- Сетевые компоненты (веб-панель, веб-часть n.mail, боты) рассчитаны на работу за nginx с HTTPS либо на доступ через SSH-туннель.
-- Защита рассчитана на ошибки оператора и на типовые сетевые атаки (подбор пароля, подделка запросов). Компрометация root-доступа или самого сервера выходит за рамки модели.
+- STK and nsuite run with root privileges. Do not grant sudo access to people you do not trust.
+- Network-facing components (the web panel, n.mail web interface and bots) are designed to run behind nginx with HTTPS or to be accessed through an SSH tunnel.
+- The security model addresses operator mistakes and common network attacks such as password guessing and request forgery. Compromise of root access or the server itself is outside its scope.
 
-## Права на файлы
+## File permissions
 
-- Установленные выпуски принадлежат `root:root`, запись для группы и остальных запрещена.
-- Конфигурация n.bots: каталоги `750`, файлы с токенами `640`, владелец `root:nbots`. Служба работает от системного пользователя `nbots` без домашнего каталога и оболочки (`/usr/sbin/nologin`).
-- Настройки прокси n.bots и n.proxy: `640 root:nbots`. Каталог состояния n.music — `700`, файл cookies — `600`.
-- Данные STK (`/var/lib/n-vps-stk`) — `700`. Конфигурация n.panel (`/etc/n-panel`) — каталог `750`, файл `640`.
-- Очередь событий (`/var/lib/n-suite/events`) — права `2770`.
-- Запись конфигурации выполняется атомарно: во временный файл с последующей заменой.
-- Токены не выводятся в журналы и интерфейс в открытом виде. Файл cookies YouTube не следует добавлять в репозиторий.
+- Installed releases are owned by root:root and are not writable by group or other users.
+- n.bots configuration directories use mode 750; token files use mode 640 and root:nbots ownership. The service runs as the nbots system user without a home directory or login shell (/usr/sbin/nologin).
+- n.bots and n.proxy proxy settings use mode 640 and root:nbots ownership. n.music state uses mode 700; its cookies file uses mode 600.
+- STK data (/var/lib/n-vps-stk) uses mode 700. n.panel configuration (/etc/n-panel) uses directory mode 750 and file mode 640.
+- The event queue (/var/lib/n-suite/events) uses mode 2770.
+- Configuration writes are atomic: data is written to a temporary file and then replaced.
+- Tokens are not printed in logs or displayed in plaintext by the interface. Do not commit YouTube cookies to the repository.
 
-## Боты
+## Bots
 
-- Работают только в личных чатах; доступ ограничен списком Telegram ID.
-- Сторож только читает состояние сервера. Единственное исключение — перезапуск служб из списка, который может изменить только root: `sudo nbots sentinel allow <служба>`.
-- Ограничение обеспечивает правило polkit `/etc/polkit-1/rules.d/49-n-bots-sentinel.rules`: пользователю `nbots` разрешено только действие `restart` и только для перечисленных служб.
-- Перезапуск служб SSH, `systemd-*`, `dbus`, `polkit`, `getty`, `user@` и самого Сторожа запрещён независимо от списка.
-- Бот загрузки на сайт может записывать только фиксированный набор файлов данных и каталог загрузок.
+- Bots operate in private chats and restrict access by Telegram user ID.
+- Sentinel is read-only except for restarting explicitly allowed services. Only root can change the allowlist with sudo nbots sentinel allow SERVICE.
+- The polkit rule at /etc/polkit-1/rules.d/49-n-bots-sentinel.rules allows the nbots user to perform only the restart action for listed services.
+- Restarting SSH, systemd-*, dbus, polkit, getty, user@ and Sentinel itself is prohibited regardless of the allowlist.
+- The website uploader can write only a fixed set of data files and the uploads directory.
 
-## Веб-панель n.panel
+## n.panel web panel
 
-- По умолчанию слушает `127.0.0.1`; режим `local-only` оставляет доступ только с самого сервера (через SSH-туннель, команда `npanel info`).
-- Пароли хранятся в виде PBKDF2-SHA256 с индивидуальной солью.
-- Сессия: случайный идентификатор в cookie с атрибутами `HttpOnly` и `SameSite=Strict` (и `Secure` при HTTPS); изменяющие запросы требуют заголовок `X-CSRF-Token` и проверки происхождения.
-- Повторные неудачные попытки входа с одного адреса ограничиваются по времени.
+- By default, the panel listens on 127.0.0.1. local-only mode keeps it accessible only from the server; use an SSH tunnel (see nsuite info).
+- Passwords are stored as PBKDF2-SHA256 hashes with individual salts.
+- Sessions use random cookie identifiers with HttpOnly and SameSite=Strict; Secure is enabled under HTTPS. Mutating requests require an X-CSRF-Token header and origin validation.
+- Repeated failed login attempts from one address are rate-limited.
 
-## Почтовый клиент n.mail
+## n.mail web client
 
-- Веб-часть слушает локальный адрес за nginx; сессия подписана, cookie `HttpOnly` и `SameSite=Strict`.
-- Пароль хранится только в памяти процесса, после перезапуска службы требуется повторный вход.
-- Все POST-запросы требуют заголовок `X-NMail` и совпадающий Origin (защита от CSRF).
-- Вход ограничен списком `allowed_users`, есть блокировка при подборе пароля. Входящий HTML очищается, загрузка удалённых изображений отключена.
+- The web interface listens on a local address behind nginx. Sessions are signed and cookies use HttpOnly and SameSite=Strict.
+- The password is held only in process memory; users must sign in again after the service restarts.
+- POST requests require an X-NMail header and a matching Origin to mitigate CSRF.
+- Login is restricted by allowed_users and protected against password guessing. Incoming HTML is sanitized and remote images are disabled.
 
-## STK: защитные механизмы
+## STK safeguards
 
-- Изменения конфигурации nginx проверяются (`nginx -t`); при ошибке предыдущая конфигурация восстанавливается автоматически.
-- Файрвол: блокировка порта SSH запрещена, чтобы исключить потерю доступа.
-- SSH: проверка конфигурации перед применением (`sshd -t`), ключи и отключение входа по паролю выполняются мастером.
-- Права на файлы: системные каталоги защищены от рекурсивных изменений; перед изменением создаётся снимок для отката (последние 20 изменений); перед применением показывается предпросмотр точных команд.
-- Службы: SSH защищён от случайной остановки. Обновление `apt upgrade` не выполняет перезагрузку сервера.
+- nginx configuration changes are validated with nginx -t; the previous configuration is restored automatically if validation fails.
+- Firewall changes cannot block the SSH port.
+- SSH configuration is checked with sshd -t before applying changes. Key setup and password-login changes are handled by the wizard.
+- System directories are protected against recursive permission changes. A snapshot is created before changes (the latest 20 are retained), and exact commands are previewed before execution.
+- SSH is protected against accidental service stops. apt upgrade does not reboot the server.
 
-## Рекомендации по эксплуатации
+## Operational recommendations
 
-- Размещайте веб-панель и веб-часть n.mail за nginx с HTTPS либо используйте SSH-туннель.
-- Включите файрвол и fail2ban (мастер `nsuite setup` делает это по запросу).
-- Для аккаунта YouTube, используемого n.music, применяйте отдельную учётную запись.
-- Обновляйте набор: `sudo nsuite update`.
+- Put n.panel and the n.mail web interface behind nginx with HTTPS, or use an SSH tunnel.
+- Enable the firewall and fail2ban; the nsuite setup wizard can configure them.
+- Use a separate account for the YouTube account accessed by n.music.
+- Keep the suite updated with sudo nsuite update.
 
-## Сообщение об уязвимостях
+## Reporting vulnerabilities
 
-Не публикуйте сведения об уязвимости в открытых обращениях. Используйте приватный канал GitHub: вкладка Security репозитория, раздел Advisories, кнопка Report a vulnerability (https://github.com/northlinng/n.suite/security/advisories/new). Укажите затронутую программу и версию (в формате `1.0 (Build N)`), шаги воспроизведения и предполагаемое влияние. Исправления выпускаются в очередном релизе.
+Do not disclose vulnerability details in public issues. Use GitHub's private security advisory flow: open the repository Security tab, choose Advisories and select Report a vulnerability (https://github.com/northlinng/n.suite/security/advisories/new).
+
+Include the affected program and version (1.0 (Build N)), reproduction steps and expected impact. Fixes are shipped in a subsequent release.

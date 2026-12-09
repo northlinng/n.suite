@@ -1,87 +1,87 @@
 # n.ui 1.0 (Build 15)
 
-Общая библиотека n.suite: терминальный интерфейс, манифест набора, реестр установленных программ, общий конфиг
-и очередь событий. Только стандартная библиотека Python 3.10+. Библиотека встраивается в каждую программу набора,
-поэтому все программы выглядят и ведут себя одинаково.
+English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
-Общее описание набора: [../README.md](../README.md). Устройство набора: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
-Установка: [../docs/INSTALL.md](../docs/INSTALL.md).
+Shared n.suite library providing the terminal interface, suite manifest, installed-program registry, shared configuration and event queue. Uses only the Python 3.10+ standard library.
 
-## Терминальный интерфейс (`nui.term`)
+The library is embedded into every suite application so that all programs share consistent interface behavior.
 
-Фирменная палитра, рамки, градиентные шкалы, меню, списки с действиями, пейджер, мастера ввода, диалоги подтверждения
-и индикатор выполнения. Поддерживаются режимы truecolor, 256 цветов и без цвета, вывод в UTF-8 и ASCII.
-Горячие клавиши работают в русской раскладке. Окно строится по размеру содержимого.
+Suite overview: [../README.md](../README.md). Architecture: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Installation: [../docs/INSTALL.md](../docs/INSTALL.md).
 
-```python
-from nui import term as ui
+## Terminal interface (nui.term)
 
-ui.configure("n.bots", "1.0 (Build 15)", "Telegram-боты", config_loader=lambda: {"ui": {"mode": "auto"}})
-with ui.Term() as t:
-    key = ui.menu(t, "Главное меню", [("a", "Пункт", "описание"), ("q", "Выход", "")])
-```
+Provides the project palette, frames, gradient meters, menus, actionable lists, pager, input wizards, confirmation dialogs and progress indicators. Supports truecolor, 256-color and monochrome output, UTF-8 and ASCII.
 
-### Режимы окна
+Keyboard shortcuts work with the Russian keyboard layout. Windows are sized to their content.
 
-| Режим | Поведение |
+Example:
+
+    from nui import term as ui
+
+    ui.configure("n.bots", "1.0 (Build 15)", "Telegram bots",
+                 config_loader=lambda: {"ui": {"mode": "auto"}})
+    with ui.Term() as terminal:
+        key = ui.menu(terminal, "Main menu",
+                      [("a", "Item", "Description"), ("q", "Exit", "")])
+
+### Layout modes
+
+| Mode | Behavior |
 |---|---|
-| `auto` | компактная раскладка при ширине окна меньше 80 колонок |
-| `mobile` | компактная раскладка всегда: карточки вместо таблиц, нажатия по экрану, перенос строк |
-| `desktop` | полная раскладка; компактная только при ширине меньше 60 колонок |
+| auto | Compact layout when the terminal is narrower than 80 columns |
+| mobile | Always use compact layout: cards instead of tables, touch-friendly controls and wrapped text |
+| desktop | Full layout; switches to compact layout below 60 columns |
 
-Режим задаётся переменной `NUI_MODE` или параметром `ui.mode` в конфигурации программы. Для совместимости
-читаются и переменные с префиксом `STK_`. Другие переменные: `NUI_ASCII` (только ASCII), `NUI_TRUECOLOR`,
-`NO_COLOR` (отключить цвет).
+Set the mode with NUI_MODE or the application's ui.mode configuration value. Legacy STK_* environment variables are also read.
 
-### Оформление
+Other variables: NUI_ASCII (ASCII-only output), NUI_TRUECOLOR and NO_COLOR (disable color).
 
-Интерфейс выглядит как рабочий стол в фирменной гамме: фон с градиентом, окна с заголовком, верхняя панель с нагрузкой
-и памятью, подсказки клавиш в виде нижней панели. Полный градиент виден в режиме truecolor, в 256 цветах фон
-однотонный. Фон отключается переменной `NUI_WALLPAPER=off` или параметром `ui.wallpaper=false`.
+### Appearance
 
-## Манифест набора (`nui/suite.json`)
+The interface resembles a desktop environment in the project palette: gradient background, titled windows, a top status bar with load and memory information, and keyboard hints along the bottom.
 
-Описывает состав набора: для каждой программы заданы название, тип (`app` или `lib`), каталог и пакет, зависимости,
-команды, службы systemd, установочный каталог, опции и проверяемые системные зависимости. Манифест является
-единственным источником данных для `nsuite`, `nhelp` и интерфейса. Версии в манифесте не хранятся: они читаются
-из `__init__.py` каждого пакета (`__version__` и `__build__`).
+The full gradient is available in truecolor mode. In 256-color mode the background is solid. Disable the background with NUI_WALLPAPER=off or ui.wallpaper=false.
 
-Основные функции модуля `nui.suite`:
+## Suite manifest (nui/suite.json)
 
-| Функция | Назначение |
+The manifest describes each component: name, type (app or lib), directory, package, dependencies, commands, systemd services, installation directory, options and required system packages.
+
+It is the single source of component data for nsuite, nhelp and the interface. Versions are not stored in the manifest; they are read from each package's __init__.py (__version__ and __build__).
+
+Main functions in nui.suite:
+
+| Function | Purpose |
 |---|---|
-| `components()`, `resolve(выбор)` | состав набора; выбранные программы с зависимостями в порядке установки |
-| `source_version(корень, id)` | версия программы из исходников в форме `1.0+25` |
-| `pretty(версия)` | `1.0+25` в `1.0 (Build 25)` |
-| `version_key(версия)` | ключ сравнения; новый формат старше прежних записей `x.y.z` |
-| `detect()` | фактическое состояние программ по каталогам `/opt/<программа>/current` |
-| `config()`, `save_config()` | общий конфиг `/etc/n-suite/config.json` |
-| `registry()`, `register()`, `unregister()` | реестр `/etc/n-suite/installed.json` |
+| components(), resolve(selection) | Lists components and resolves selected applications with dependencies in installation order |
+| source_version(root, id) | Reads a source version in 1.0+25 format |
+| pretty(version) | Converts 1.0+25 to 1.0 (Build 25) |
+| version_key(version) | Comparison key; the new format sorts after legacy x.y.z versions |
+| detect() | Detects actual installations through /opt/<program>/current |
+| config(), save_config() | Reads and writes /etc/n-suite/config.json |
+| registry(), register(), unregister() | Manages /etc/n-suite/installed.json |
 
-Переменные `NSUITE_ROOT` (префикс корня) и `NSUITE_ETC` (каталог настроек) переопределяют пути, в основном для тестов.
+NSUITE_ROOT (filesystem root prefix) and NSUITE_ETC (configuration directory) override paths, primarily for tests.
 
-## События (`nui.events`)
+## Events (nui.events)
 
-Программы помещают события в общую очередь, доставку в Telegram выполняет Сторож (n.bots). Токен Telegram нужен
-только n.bots.
+Applications publish events to a shared queue. Sentinel (n.bots) delivers them to Telegram. Only n.bots needs a Telegram token.
 
-```python
-from nui import events
+Example:
 
-events.emit("n.mail", "Письмо отправлено")
-events.emit("n.panel", "Диск заполнен на 91%", level="warn", key="disk", every=3600)
-```
+    from nui import events
 
-- Уровни: `info`, `warn`, `crit`. Параметры `key` и `every` ограничивают частоту одинаковых событий.
-- Каталог очереди: `/var/lib/n-suite/events` (`queue` ожидают отправки, `log` отправлены); переопределяется `NSUITE_EVENTS`.
-- В очереди хранится не более 500 событий, в журнале отправленных не более 300; длина текста ограничена 600 символами.
-- Значение `notify=off` в общем конфиге отключает создание событий.
-- `emit()` не вызывает исключений: сбой очереди не нарушает работу программы.
+    events.emit("n.mail", "Message sent")
+    events.emit("n.panel", "Disk usage reached 91%",
+                level="warn", key="disk", every=3600)
 
-## Тесты
+- Levels: info, warn and crit. The key and every parameters limit repeated events.
+- Queue directory: /var/lib/n-suite/events. queue contains pending events; log contains delivered events. Override with NSUITE_EVENTS.
+- The queue stores up to 500 events and the delivery log up to 300. Event text is limited to 600 characters.
+- notify=off in the shared configuration disables event creation.
+- emit() does not raise exceptions; queue failures do not interrupt the calling application.
 
-```
-python3 -B -m unittest discover -s tests
-```
+## Tests
 
-Запускать из каталога `n.ui`.
+Run from the n.ui directory:
+
+    python3 -B -m unittest discover -s tests

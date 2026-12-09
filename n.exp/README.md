@@ -1,86 +1,88 @@
-# n.exp
+# n.exp 1.0 (Build 10)
 
-Версия: 1.0 (Build 10). Входит в набор [n.suite](../README.md).
+English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
-Файловый менеджер для терминала: просмотр папок, копирование, перенос, переименование, корзина, архивы, права. Работает в обычном SSH-сеансе и на телефоне (например, в Termius): строки и подсказки клавиш нажимаются пальцем, длинные имена переносятся.
+A terminal file manager included in [n.suite](../README.md).
 
-## Требования
+Browse directories, copy, move and rename files, use a trash folder, manage archives and inspect permissions. It works in a regular SSH session and on mobile SSH clients such as Termius: rows and keyboard hints are touch-friendly, and long names wrap.
 
-- Python 3.10 или новее; внешних Python-пакетов нет.
-- Для правки файлов (клавиша `E` в меню «Ещё») нужен текстовый редактор: `nano`, `vim` или `vi`, либо редактор из переменной `EDITOR`. Установщик с ключом `-y` устанавливает `nano`.
+## Requirements
 
-## Установка
+- Python 3.10 or newer; no external Python packages.
+- Editing files (E in the More menu) requires a text editor: nano, vim, vi or the editor set in EDITOR. The installer can install nano when run with -y.
 
-```bash
-sudo nsuite install exp
-```
+## Installation
 
-Из каталога программы: `sudo bash install.sh` (ключ `-y` устанавливает `nano` без вопросов). Подробнее: [docs/INSTALL.md](../docs/INSTALL.md).
+    sudo nsuite install exp
 
-## Запуск
+From the application directory, run sudo bash install.sh. The -y option installs nano without prompting. See [docs/INSTALL.md](../docs/INSTALL.md).
 
-```bash
-nexp              # текущая папка
-nexp /var/www     # указанная папка
-sudo nexp /etc    # системные папки открываются от администратора
-nexp --version    # версия
-nexp --selftest   # самопроверка
-```
+## Usage
 
-## Возможности
+    nexp              # Current directory
+    nexp /var/www     # Open a directory
+    sudo nexp /etc    # Open system directories as administrator
+    nexp --version    # Show version
+    nexp --selftest   # Run self-test
 
-- Просмотр папок с сортировкой, фильтром списка и показом скрытых файлов.
-- Копирование, перенос, переименование, создание папок и файлов, отметка нескольких элементов.
-- Корзина с восстановлением; окончательное удаление.
-- Свойства: размер папки, владелец, права.
-- Изменение прав быстрыми режимами для файла или всей папки.
-- Архивы ZIP и TAR.GZ: создание и распаковка.
-- Правка текстовых файлов во внешнем редакторе.
-- Работа касанием: выбор строки, открытие повторным касанием, нажимаемые подсказки внизу экрана.
+## Features
 
-## Управление
+- Browse directories, sort and filter entries, and show hidden files.
+- Copy, move and rename files; create directories and files; select multiple entries.
+- Move files to the trash and restore them; permanently delete with confirmation.
+- Inspect directory size, owner and permissions.
+- Change permissions using presets for a file or an entire directory.
+- Create and extract ZIP and TAR.GZ archives.
+- Edit text files in an external editor.
+- Touch-friendly operation: tap to select, tap again to open, and use the on-screen action hints.
 
-| Действие | Клавиша или касание |
+## Controls
+
+| Action | Key or touch |
 |---|---|
-| Выбрать строку | стрелки или касание |
-| Открыть папку или файл | Enter, повторное касание, стрелка вправо |
-| На уровень выше | строка «..», стрелка влево, Backspace |
-| Копировать, вырезать, вставить | `C`, `X`, `V` (вставка выполняется в открытую папку) |
-| Отметить несколько элементов | `M` или пробел |
-| В корзину | `D` |
-| Переименовать | `R` |
-| Создать папку или файл | `N` |
-| Свойства | `I` |
-| Меню «Ещё» | `O` |
-| Фильтр списка | `/` |
-| Подсказка | `?` |
-| Выход | `Esc` или `Q` |
+| Select a row | Arrow keys or tap |
+| Open a directory or file | Enter, double-tap or Right Arrow |
+| Go up one level | .. row, Left Arrow or Backspace |
+| Copy, cut, paste | C, X, V (paste into the current directory) |
+| Select multiple entries | M or Space |
+| Move to trash | D |
+| Rename | R |
+| Create file or directory | N |
+| Properties | I |
+| More menu | O |
+| Filter entries | / |
+| Help | ? |
+| Exit | Esc or Q |
 
-Меню «Ещё» (`O`): переход по пути, правка в редакторе, создание и распаковка архива, изменение прав, сортировка, скрытые файлы, корзина, окончательное удаление.
+The More menu (O) includes path navigation, external editing, archive creation and extraction, permission changes, sorting, hidden-file visibility, trash management and permanent deletion.
 
-## Конфигурация и пути
+## Configuration and paths
 
-Файл конфигурации не используется. Корзина хранится в `~/.local/share/n-exp/trash` (каталог можно изменить переменной `NEXP_TRASH`). Переменная `EDITOR` задаёт редактор. При `NUI_ASCII=1` вместо эмодзи-значков используются текстовые метки `[D]`, `[L]` и аналогичные.
+n.exp does not use a configuration file.
 
-## Безопасность
+- Trash: ~/.local/share/n-exp/trash. Override with NEXP_TRASH.
+- Editor: set EDITOR to the preferred text editor.
+- Set NUI_ASCII=1 to use text labels such as [D] and [L] instead of icon glyphs.
 
-Общая модель безопасности набора: [docs/SECURITY.md](../docs/SECURITY.md). Особенности n.exp:
+## Security
 
-- Удалённое сначала попадает в корзину и возвращается из меню «Корзина». Окончательное удаление всегда запрашивает подтверждение.
-- Системные каталоги (`/`, `/etc`, `/usr`, `/var`, `/home`, `/root` и другие) нельзя удалить, переименовать или перенести.
-- Копирование не перезаписывает существующие файлы: при совпадении имени добавляется « (копия)».
-- Распаковка отклоняет архивы с путями за пределами целевой папки и файлами устройств.
-- Права для отдельных людей настраиваются в n.stk (раздел «Права»); переход к нему доступен из меню «Права», если n.stk установлен: `sudo nsuite install stk`.
+See the suite-wide [security model](../docs/SECURITY.md). n.exp-specific safeguards:
 
-## Диагностика
+- Deleted files are moved to the trash first. Permanent deletion always requires confirmation.
+- Critical system directories (including /, /etc, /usr, /var, /home and /root) cannot be deleted, renamed or moved.
+- Copy operations do not overwrite existing files; a suffix is added when a name already exists.
+- Archive extraction rejects paths that escape the target directory and rejects device files.
+- Manage per-user permissions in n.stk under Permissions. If n.stk is installed, open it from the Permissions menu; otherwise run sudo nsuite install stk.
 
-| Симптом | Что проверить |
+## Troubleshooting
+
+| Symptom | What to check |
 |---|---|
-| «Нет доступа» к папке | запустите `sudo nexp ПУТЬ` |
-| Не открывается редактор | установите `nano` или задайте `EDITOR` |
-| Значки отображаются некорректно | установите `NUI_ASCII=1` |
-| Проверка установки | `nexp --selftest` |
+| Permission denied | Run sudo nexp PATH |
+| Editor does not open | Install nano or set EDITOR |
+| Icons render incorrectly | Set NUI_ASCII=1 |
+| Verify installation | Run nexp --selftest |
 
-Тесты: `python3 -m unittest discover -s tests`.
+Run tests with python3 -m unittest discover -s tests.
 
-Устройство набора: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Общее описание: [README.md](../README.md).
+Architecture: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md). Suite overview: [../README.md](../README.md).

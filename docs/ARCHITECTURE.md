@@ -1,77 +1,77 @@
-# Архитектура
+# Architecture
 
-## Состав
+## Components
 
-n.suite состоит из восьми пакетов Python, использующих только стандартную библиотеку.
+n.suite consists of eight Python packages that use the standard library only.
 
-| Компонент | Пакет | Тип | Назначение |
+| Component | Package | Type | Purpose |
 |---|---|---|---|
-| n.ui | `nui` | библиотека | терминальный интерфейс, манифест набора, реестр, общий конфиг, шина событий |
-| n.proxy | `nproxy` | библиотека | общий HTTP/HTTPS-прокси для сетевых модулей |
-| n.core | `nsuite` | программа | менеджер набора: установка, обновление, удаление, статус, `nhelp`, `nsuite setup`, `nsuite config` |
-| n.stk | `stk` | программа | пульт управления сервером: nginx, службы, порты, бэкапы, файрвол, пользователи |
-| n.exp | `nexp` | программа | файловый менеджер в терминале |
-| n.mail | `nmail` | программа | почтовый клиент (терминал и веб) |
-| n.bots | `nbots` | программа | Telegram-боты: Сторож, n.music, Заметки, загрузка на сайт |
-| n.panel | `npanel` | программа | веб-панель управления сервером |
+| n.ui | nui | Library | Terminal UI, suite manifest, registry, shared configuration and event queue |
+| n.proxy | nproxy | Library | Shared HTTP/HTTPS proxy for network modules |
+| n.core | nsuite | Application | Suite manager: install, update, remove, status, nhelp, nsuite setup and nsuite config |
+| n.stk | stk | Application | Server control: nginx, services, ports, backups, firewall and users |
+| n.exp | nexp | Application | Terminal file manager |
+| n.mail | nmail | Application | Terminal and web mail client |
+| n.bots | nbots | Application | Telegram bots: Sentinel, n.music, Notes and website uploader |
+| n.panel | npanel | Application | Web-based server control panel |
 
-Каждая программа работает самостоятельно. Общим является интерфейсный слой, манифест, реестр и конфиг.
+Each application works independently. The shared layer consists of the interface library, manifest, registry and configuration.
 
-## Каталоги репозитория
+## Repository layout
 
-```
-n.ui/      библиотека интерфейса (nui) и манифест n.ui/nui/suite.json
-n.proxy/   библиотека прокси (nproxy)
-n.core/    менеджер набора (nsuite)
-n.stk/ n.exp/ n.mail/ n.bots/ n.panel/    программы
-tools/     run_tests.sh, noemoji.py, build_release.py
-get.sh, install.sh    точки входа установки
-VERSION    версия набора
-```
+    n.ui/       Interface library (nui) and n.ui/nui/suite.json manifest
+    n.proxy/    Proxy library (nproxy)
+    n.core/     Suite manager (nsuite)
+    n.stk/      n.exp/      n.mail/      n.bots/      n.panel/
+    tools/      Test runner and release helpers
+    get.sh      install.sh  Installation entry points
+    VERSION     Suite version
 
-В каждом каталоге программы находятся `install.sh`, пакет, `tests/`, `README.md` и `CHANGELOG.md`.
+Each application directory contains install.sh, its package, tests/, README.md and CHANGELOG.md.
 
-## n.ui встраивается в каждую программу
+## n.ui is embedded in every application
 
-Установщик каждой программы копирует `nui` в её выпуск (`/opt/<имя>/releases/<версия>/nui`). Программы не зависят от системного пакета n.ui, а обновление одной программы не влияет на другие. Установщики сообщают об ошибке, если n.ui не найден.
+Each application installer copies nui into its release directory at /opt/<name>/releases/<version>/nui. Applications do not depend on a system-wide n.ui installation, and updating one application does not affect the others. Installers stop with an error if n.ui is missing.
 
-## Манифест набора
+## Suite manifest
 
-Файл `n.ui/nui/suite.json` описывает компоненты: название, тип (`lib` или `app`), каталог, пакет, базовый путь установки, команды, службы systemd, зависимости между компонентами (`requires`), системные зависимости (`deps`), опции установки и перечень команд для справки `nhelp`. Версии в манифесте не хранятся: единственный источник версии — `__init__.py` пакета.
+n.ui/nui/suite.json describes each component: name, type (lib or app), directory, package, installation root, commands, systemd services, component dependencies (requires), system dependencies (deps), installation options and nhelp reference entries.
 
-Порядок установки определяется функцией `suite.resolve`, которая раскрывает зависимости между компонентами.
+Versions are not stored in the manifest. The package __init__.py is the single source of version information.
 
-## Реестр и общий конфиг
+Installation order is resolved by suite.resolve, which expands component dependencies.
 
-- `/etc/n-suite/installed.json` — реестр: версия и время установки каждой программы;
-- `/etc/n-suite/config.json` — общий конфиг (`domain`, `admin`, `notify`);
-- каталог `/etc/n-suite` можно сдвинуть переменной `NSUITE_ETC`, корень файловой системы — переменной `NSUITE_ROOT` (используется в тестах).
+## Registry and shared configuration
 
-Фактическое состояние определяется функцией `suite.detect`: она проверяет `/opt/<имя>/current` и версию в исходниках установленного выпуска, а не только реестр.
+- /etc/n-suite/installed.json — installed-program registry, including version and installation time.
+- /etc/n-suite/config.json — shared non-secret settings (domain, admin and notify).
+- NSUITE_ETC changes the n-suite configuration directory; NSUITE_ROOT changes the filesystem root and is used by tests.
 
-## Шина событий
+The suite.detect function determines actual installation state by checking /opt/<name>/current and the installed release source, not only the registry.
 
-Модуль `nui.events` реализует очередь событий в каталоге `/var/lib/n-suite/events` (подкаталоги `queue`, `log`, `state`). Программы вызывают `events.emit(источник, текст, level, key, every)`; уровни: `info`, `warn`, `crit`. Параметры `key` и `every` ограничивают частоту повторов одного события. При значении `notify=off` в общем конфиге события не записываются. Очередь ограничена 500 событиями; функция `emit` не вызывает исключений.
+## Event queue
 
-Токен Telegram есть только у n.bots. Бот Сторож читает очередь и доставляет события администратору; STK и менеджер набора публикуют события об установке и изменениях.
+nui.events implements an event queue under /var/lib/n-suite/events, with queue, log and state subdirectories.
 
-## Схема версий
+Programs publish events through events.emit(source, message, level, key, every). Supported levels are info, warn and crit. The key and every parameters limit repeated notifications. When notify=off is set in the shared configuration, events are not written. The queue is limited to 500 events, and emit does not raise exceptions.
 
-Набор начинает публичную нумерацию с версии 1.0. Каждая программа имеет номер версии и номер сборки:
+Only n.bots stores the Telegram bot token. Sentinel reads the queue and delivers events to the administrator. STK and the suite manager publish installation and change events.
 
-```python
-__version__ = "1.0"
-__build__ = 25
-__label__ = f"{__version__} (Build {__build__})"
-```
+## Version scheme
 
-- Пользователю версия показывается как `1.0 (Build 25)`.
-- Машинная запись (каталоги выпусков, реестр, сравнение): `1.0+25`.
-- Номер сборки получен из прежнего номера программы: точки удаляются, результат делится нацело на 10. Например, 2.5.2 → 252 → Build 25; 1.4.3 → 143 → Build 14.
-- Сравнение выполняет `suite.version_key`: записи формата `1.0+N` сравниваются по (версия, сборка) и считаются новее любых прежних записей вида `x.y.z`.
+The suite starts public version numbering at 1.0. Each application has a version and a separate build number:
 
-| Программа | Build | Прежний номер |
-|---|---|---|
+    __version__ = "1.0"
+    __build__ = 25
+    __label__ = f"{__version__} (Build {__build__})"
+
+- User-facing version: 1.0 (Build 25).
+- Machine-readable version (release directories, registry and comparisons): 1.0+25.
+- The build number is derived from the previous application version by removing dots and integer-dividing by 10. For example, 2.5.2 becomes 252, then Build 25; 1.4.3 becomes 143, then Build 14.
+- suite.version_key compares 1.0+N values by (version, build) and treats them as newer than legacy x.y.z values.
+
+| Application | Build | Previous version |
+|---|---:|---|
 | n.proxy | 10 | 1.0.1 |
 | n.ui | 14 | 1.4.3 |
 | n.core | 14 | 1.4.0 |
@@ -81,6 +81,6 @@ __label__ = f"{__version__} (Build {__build__})"
 | n.mail | 12 | 1.2.0 |
 | n.bots | 15 | 1.5.1 |
 
-## Выпуски и откат установки
+## Releases and installation rollback
 
-Установщик программы создаёт каталог `/opt/<имя>/releases/<версия>`, затем атомарно переключает ссылку `current`. Если самопроверка нового выпуска не пройдена, ссылка возвращается на предыдущий выпуск. Предыдущие выпуски остаются на диске.
+An application installer creates /opt/<name>/releases/<version>, then atomically switches the current symlink. If the new release fails its self-test, the symlink is restored to the previous release. Previous releases remain on disk.
