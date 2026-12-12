@@ -139,3 +139,21 @@ class StyleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MouseWantedTests(unittest.TestCase):
+    def setUp(self):
+        self._old = dict(os.environ)
+        for k in ("NUI_MOUSE", "TUFFOS"):
+            os.environ.pop(k, None)
+
+    def tearDown(self):
+        os.environ.clear(); os.environ.update(self._old)
+
+    def test_wide_screen_needs_opt_in(self):
+        self.assertFalse(ui.mouse_wanted(140))
+        self.assertTrue(ui.mouse_wanted(40))
+        os.environ["TUFFOS"] = "1"
+        self.assertTrue(ui.mouse_wanted(140))
+        os.environ["NUI_MOUSE"] = "0"
+        self.assertFalse(ui.mouse_wanted(140))

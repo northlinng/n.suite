@@ -33,6 +33,8 @@ def set_settings(body: dict, ctx) -> Dict[str, Any]:
         if not body["allow_password"] and not auth.has_keys():
             raise ApiError("Сначала добавьте ключ SSH, иначе войти будет нельзя.", 409)
         cfg["allow_password"] = bool(body["allow_password"])
+    if "alerts" in body:
+        cfg["alerts"] = bool(body["alerts"])
     if "allowed_hosts" in body:
         hosts = [str(h).strip().lower() for h in body["allowed_hosts"] if str(h).strip()]
         if any(not all(c.isalnum() or c in ".-:" for c in h) for h in hosts):

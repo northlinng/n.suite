@@ -501,6 +501,19 @@ class CareTests(Base):
         self.assertEqual(self.call("/api/care/certs")[0], 200)
 
 
+class SuiteTests(Base):
+    def test_list_and_validation(self):
+        self.login()
+        r = self.call("/api/suite/list"); code, d = r[0], r[1]
+        self.assertEqual(code, 200)
+        ids = [i["id"] for i in d["items"]]
+        self.assertIn("panel", ids)
+        self.assertTrue(next(i for i in d["items"] if i["id"] == "ui")["lib"])
+        self.assertEqual(self.call("/api/suite/run", {"action": "install", "ids": ["x; rm -rf /"]})[0], 400)
+        self.assertEqual(self.call("/api/suite/run", {"action": "install", "ids": ["ui"]})[0], 400)
+        self.assertEqual(self.call("/api/suite/run", {"action": "bogus"})[0], 400)
+
+
 class UnreadBodyTests(Base):
     def test_rejected_post_does_not_poison_connection(self):
         import http.client
@@ -512,3 +525,66 @@ class UnreadBodyTests(Base):
         r = c.getresponse(); r.read()
         self.assertNotEqual(r.status, 501)
         c.close()
+
+
+class SshKeysTests(Base):
+    def test_pair_matches_openssh_format(self):
+        from npanel import sshkeys
+        priv, pub, fp = sshkeys.make_pair("t")
+        self.assertTrue(priv.startswith("-----BEGIN OPENSSH PRIVATE KEY-----"))
+        k = sshkeys.parse_line(pub)
+        self.assertEqual(k["fp"], fp)
+        self.assertEqual(k["type"], "ssh-ed25519")
+        try:
+            from cryptography.hazmat.primitives import serialization as S
+        except ImportError:
+            return
+        key = S.load_ssh_private_key(priv.encode(), None)
+        raw = key.public_key().public_bytes(S.Encoding.Raw, S.PublicFormat.Raw)
+        import base64
+        self.assertEqual(base64.b64decode(pub.split()[1])[-32:], raw)
+
+    def test_parse_rejects_garbage(self):
+        from npanel import sshkeys
+        self.assertIsNone(sshkeys.parse_line("hello world"))
+        self.assertIsNone(sshkeys.parse_line("ssh-ed25519 !!!notbase64 x"))
+        self.assertIsNone(sshkeys.parse_line("# ssh-ed25519 AAAA"))
+
+    def test_api_requires_login_and_validates(self):
+        self.login()
+        self.assertEqual(self.call("/api/sshkeys/users")[0], 200)
+        self.assertEqual(self.call("/api/sshkeys/add", {"name": "root", "key": "мусор"})[0], 400)
+        self.assertEqual(self.call("/api/sshkeys/list?name=no-such-user-x")[0], 404)
+
+
+class AlertsTests(Base):
+    def test_events_for_important_actions(self):
+        import tempfile
+        from npanel import alerts
+        from nui import events
+        d = tempfile.mkdtemp()
+        os.environ["NSUITE_EVENTS"] = d
+        try:
+            alerts.notify("admin", "1.1.1.1", "login")                 # первый вход только запоминается
+            self.assertEqual(events.queue_size(), 0)
+            alerts.notify("admin", "1.1.1.1", "login")
+            self.assertEqual(events.queue_size(), 0)
+            alerts.notify("admin", "2.2.2.2", "login")                 # новый адрес
+            self.assertEqual(events.queue_size(), 1)
+            for _ in range(3):
+                alerts.notify("", "3.3.3.3", "login-failed")
+            self.assertEqual(events.queue_size(), 2)                   # только после третьей неудачи
+            alerts.notify("admin", "1.1.1.1", "ssh-key-add", "root SHA256:x")
+            self.assertEqual(events.queue_size(), 3)
+            alerts.notify("admin", "1.1.1.1", "mkdir", "/tmp/a")      # обычное действие не шумит
+            self.assertEqual(events.queue_size(), 3)
+        finally:
+            os.environ.pop("NSUITE_EVENTS", None)
+
+    def test_status_and_test_endpoint(self):
+        os.environ["NSUITE_EVENTS"] = tempfile.mkdtemp()
+        self.addCleanup(os.environ.pop, "NSUITE_EVENTS", None)
+        self.login()
+        st = self.call("/api/alerts/status")[1]
+        self.assertTrue(st["available"])
+        self.assertEqual(self.call("/api/alerts/test", {})[0], 200)
