@@ -501,6 +501,19 @@ class CareTests(Base):
         self.assertEqual(self.call("/api/care/certs")[0], 200)
 
 
+class SuiteTests(Base):
+    def test_list_and_validation(self):
+        self.login()
+        r = self.call("/api/suite/list"); code, d = r[0], r[1]
+        self.assertEqual(code, 200)
+        ids = [i["id"] for i in d["items"]]
+        self.assertIn("panel", ids)
+        self.assertTrue(next(i for i in d["items"] if i["id"] == "ui")["lib"])
+        self.assertEqual(self.call("/api/suite/run", {"action": "install", "ids": ["x; rm -rf /"]})[0], 400)
+        self.assertEqual(self.call("/api/suite/run", {"action": "install", "ids": ["ui"]})[0], 400)
+        self.assertEqual(self.call("/api/suite/run", {"action": "bogus"})[0], 400)
+
+
 class UnreadBodyTests(Base):
     def test_rejected_post_does_not_poison_connection(self):
         import http.client

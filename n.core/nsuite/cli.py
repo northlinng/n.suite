@@ -43,7 +43,7 @@ def _print_plan(plan: List[installer.Step]) -> None:
         else:
             was = f"{suite.pretty(s.cur_version)} → " if s.cur_version else ""
             print(f"  {'↻' if s.action == 'update' else '+'} {s.title:<12} {was}{suite.pretty(s.src_version)}"
-                  f"{'   ' + ' '.join(s.args) if s.args else ''}")
+                  f"{'   ' + ' '.join(s.args) if s.args else ''}{'   (' + s.note + ')' if s.note else ''}")
 
 
 def _ask(question: str) -> bool:

@@ -41,6 +41,7 @@ class Step:
     src_version: str
     cur_version: str
     args: List[str]
+    note: str = ""         # пояснение, например «обновлена встроенная n.ui»
 
     @property
     def runs(self) -> bool:
@@ -93,9 +94,13 @@ def make_plan(selected: List[str], options: Optional[List[str]] = None, repo: Op
         if not os.path.isfile(os.path.join(src_dir, "install.sh")):
             plan.append(Step(cid, c["title"], "missing", src, cur, []))
             continue
+        note = ""
         if only_changed and cur and _ver(src) <= _ver(cur):      # обновление никогда не понижает версию
-            continue
-        plan.append(Step(cid, c["title"], "update" if cur else "install", src, cur, _option_args(cid, options or [])))
+            old = suite.stale_libs(cid, repo)
+            if not old:
+                continue
+            note = "обновилась встроенная " + ", ".join(comps[l]["title"] for l in old)
+        plan.append(Step(cid, c["title"], "update" if cur else "install", src, cur, _option_args(cid, options or []), note))
     return plan
 
 

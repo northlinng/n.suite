@@ -1,6 +1,6 @@
 # n.ui Changelog
 
-## 1.0 (Build 15) — Initial public release
+## 1.0 (Build 16) — Initial public release
 
 - Added the shared desktop-inspired terminal theme with gradient background, titled windows, status bar and keyboard hints.
 - Added dependency-free menus, actionable lists, pager, dialogs, input wizards and progress indicators.

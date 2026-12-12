@@ -73,10 +73,10 @@ The suite starts public version numbering at 1.0. Each application has a version
 | Application | Build | Previous version |
 |---|---:|---|
 | n.proxy | 10 | 1.0.1 |
-| n.ui | 14 | 1.4.3 |
-| n.core | 14 | 1.4.0 |
+| n.ui | 16 | 1.4.3 |
+| n.core | 15 | 1.4.0 |
 | n.exp | 10 | 1.0.0 |
-| n.panel | 15 | 1.3.3 |
+| n.panel | 16 | 1.3.3 |
 | n.stk | 25 | 2.5.2 |
 | n.mail | 12 | 1.2.0 |
 | n.bots | 15 | 1.5.1 |

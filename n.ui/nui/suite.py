@@ -87,6 +87,28 @@ def _version_in(pkg_dir: str) -> str:
     return f"{m.group(1)}+{b.group(1)}" if b else m.group(1)
 
 
+def stale_libs(cid: str, repo_root: str) -> List[str]:
+    """Встроенные в программу библиотеки (n.ui, n.proxy), которые в установленной копии старше исходников.
+
+    Программа кладёт библиотеку внутрь себя при установке, поэтому при равной версии самой программы
+    новая библиотека сама не доедет: такую программу нужно переустановить."""
+    comps = components()
+    c = comps.get(cid, {})
+    base = R(c.get("base", ""))
+    out: List[str] = []
+    if not c.get("base"):
+        return out
+    for lib in c.get("requires", []):
+        lc = comps.get(lib, {})
+        if lc.get("kind") != "lib":
+            continue
+        have = _version_in(os.path.join(base, "current", lc["pkg"]))
+        want = source_version(repo_root, lib)
+        if have and want and version_key(want) > version_key(have):
+            out.append(lib)
+    return out
+
+
 def pretty(v: str) -> str:
     """"1.0+25" -> "1.0 (Build 25)"; прочие строки возвращаются как есть."""
     m = re.match(r"^(\d+\.\d+)\+(\d+)$", v or "")

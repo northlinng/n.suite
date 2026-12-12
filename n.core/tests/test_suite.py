@@ -120,6 +120,19 @@ class PlanTests(Env):
         plan = installer.make_plan(["mail"], repo=self.repo, only_changed=True)
         self.assertFalse(any(s.runs for s in plan))
 
+    def test_only_changed_reinstalls_when_bundled_lib_is_stale(self):
+        root = os.environ["NSUITE_ROOT"]
+        for rel, ver in (("opt/n-mail/current/nmail", "9.9.9"), ("opt/n-mail/current/nui", "1.0+1")):
+            d = os.path.join(root, rel); os.makedirs(d)
+            with open(os.path.join(d, "__init__.py"), "w") as f:
+                f.write(f'__version__ = "{ver.split("+")[0]}"\n' + (f'__build__ = {ver.split("+")[1]}\n' if "+" in ver else ""))
+        with open(os.path.join(self.repo, "n.ui/nui/__init__.py"), "w") as f:
+            f.write('__version__ = "1.0"\n__build__ = 5\n')
+        plan = installer.make_plan(["mail"], repo=self.repo, only_changed=True)
+        runs = [s for s in plan if s.runs]
+        self.assertEqual([s.id for s in runs], ["mail"])
+        self.assertIn("n.ui", runs[0].note)
+
     def test_options_and_errors(self):
         plan = installer.make_plan(["mail"], ["mail:no-service"], repo=self.repo)
         self.assertEqual(plan[-1].args, ["--no-service"])

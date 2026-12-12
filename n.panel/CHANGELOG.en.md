@@ -1,6 +1,6 @@
 # n.panel Changelog
 
-## 1.0 (Build 13) — Initial public release
+## 1.0 (Build 16) — Initial public release
 
 - Added a browser-based server desktop with n.ui, Windows XP and Windows 98/ME-inspired themes, and mobile layouts.
 - Added windows for system information, files, processes, command execution, services, users, network, logs, scheduling, packages and settings.

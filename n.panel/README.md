@@ -1,4 +1,4 @@
-# n.panel 1.0 (Build 15)
+# n.panel 1.0 (Build 16)
 
 English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
@@ -80,6 +80,7 @@ Add the public panel domain to the **Allowed server names** setting in the panel
 | Event Viewer | journalctl and /var/log files, filters, error highlighting, panel audit log and login history |
 | Task Scheduler | User cron jobs, system jobs and timers |
 | Programs and Updates | apt updates, installation and removal with live output; nginx sites with validation and rollback |
+| n.suite Set | Installed programs and versions, update check, one-click install and update (runs as a separate service, so a panel restart does not interrupt it) |
 | Control Panel | Theme, session, password, panel accounts, audit log, reboot and shutdown |
 
 ## Commands

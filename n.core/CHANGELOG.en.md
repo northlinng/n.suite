@@ -1,6 +1,6 @@
 # n.core Changelog
 
-## 1.0 (Build 14) — Initial public release
+## 1.0 (Build 15) — Initial public release
 
 - Added nsuite install, update, remove, status and list commands.
 - Added interactive program selection, automatic dependency resolution and sparse downloads.

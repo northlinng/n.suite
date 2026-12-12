@@ -7,6 +7,6 @@
         ui.menu(t, "Главное меню", [("a", "Пункт", "описание")])
 """
 __version__ = "1.0"
-__build__ = 15
+__build__ = 16
 __label__ = f"{__version__} (Build {__build__})"
 from . import term  # noqa: E402,F401
