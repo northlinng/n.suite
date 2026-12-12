@@ -8,11 +8,17 @@
 
 # n.suite
 
-A self-hosted toolkit for a single VPS: server control panel, nginx manager, file manager, web control panel, mail client and Telegram bots.
+A self-hosted toolkit for a single VPS: terminal and web control panels, nginx manager, file manager, mail client and Telegram bots.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/northlinng/n.suite/main/get.sh | sudo bash
+```
+
+The command starts the setup wizard. Details: [Quick installation](#quick-installation).
 
 Python 3.10+ | standard library only | Ubuntu 22.04 / 24.04 | License: PolyForm Noncommercial 1.0.0
 
-English documentation
+[Русский](README.ru.md)
 
 ![n.suite component architecture](assets/component-map.svg)
 
@@ -35,20 +41,18 @@ library is used.
 
 ## Components
 
-| Program | What it does | Version | Build | Previous number |
-|---|---|---|---|---|
-| [n.proxy](n.proxy/README.md) | Shared HTTP/HTTPS proxy library for network modules | 1.0 | 10 | 1.0.1 |
-| [n.ui](n.ui/README.md) | Shared library: terminal UI, suite manifest, shared config | 1.0 | 17 | 1.4.3 |
-| [n.core](n.core/README.md) (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.0 | 16 | 1.4.0 |
-| [n.exp](n.exp/README.md) (`nexp`) | Terminal file manager: browse, copy, move, trash, archives, permissions; touch-friendly | 1.0 | 10 | 1.0.0 |
-| [n.panel](n.panel/README.md) (`npanel`) | Web control panel for the server: files, services, processes, users, network, logs | 1.0 | 16 | 1.3.3 |
-| [n.stk](n.stk/README.md) (VPS STK 2) | Server control panel: nginx, services, ports, backups, firewall, users and SSH, diagnostics | 1.0 | 25 | 2.5.2 |
-| [n.mail](n.mail/README.md) | Mail client (terminal and web) on top of Postfix and Dovecot | 1.0 | 12 | 1.2.0 |
-| [n.bots](n.bots/README.md) | Telegram bots: Sentinel (server watcher), n.music, Notes, website uploader | 1.0 | 15 | 1.5.1 |
+| Program | What it does | Version | Build |
+|---|---|---|---|
+| [n.proxy](n.proxy/README.md) | Shared HTTP/HTTPS proxy library for network modules | 1.0 | 10 |
+| [n.ui](n.ui/README.md) | Shared library: terminal UI, suite manifest, shared config | 1.0 | 17 |
+| [n.core](n.core/README.md) (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.0 | 16 |
+| [n.exp](n.exp/README.md) (`nexp`) | Terminal file manager: browse, copy, move, trash, archives, permissions; touch-friendly | 1.0 | 10 |
+| [n.panel](n.panel/README.md) (`npanel`) | Web control panel for the server: files, services, processes, users, network, logs | 1.0 | 16 |
+| [n.stk](n.stk/README.md) (VPS STK 2) | Server control panel: nginx, services, ports, backups, firewall, users and SSH, diagnostics | 1.0 | 25 |
+| [n.mail](n.mail/README.md) | Mail client (terminal and web) on top of Postfix and Dovecot | 1.0 | 12 |
+| [n.bots](n.bots/README.md) | Telegram bots: Sentinel (server watcher), n.music, Notes, website uploader | 1.0 | 15 |
 
-Numbering: the suite starts at public version 1.0. The Build number of each program is its previous version without
-dots, divided by 10 with the remainder discarded (for example, 2.5.2 becomes 252, then Build 25). In the command line and
-in version checks a program is written as `1.0 (Build 25)`; internally the version is stored as `1.0+25`.
+In the command line and in version checks a program is written as `1.0 (Build 25)`; internally the version is stored as `1.0+25`.
 
 ## Requirements
 
