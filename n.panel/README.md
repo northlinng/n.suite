@@ -1,4 +1,4 @@
-# n.panel 1.0 (Build 14)
+# n.panel 1.0 (Build 15)
 
 English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 

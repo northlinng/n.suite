@@ -315,6 +315,11 @@ def audit(user: str, ip: str, action: str, detail: str = "") -> None:
             f.write(line + "\n")
     except OSError:
         pass
+    try:
+        from . import alerts
+        alerts.notify(user, ip, action, detail)
+    except Exception:
+        pass
 
 
 def read_audit(limit: int = 300) -> list:

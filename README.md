@@ -41,7 +41,7 @@ library is used.
 | [n.ui](n.ui/README.md) | Shared library: terminal UI, suite manifest, shared config | 1.0 | 15 | 1.4.3 |
 | [n.core](n.core/README.md) (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.0 | 14 | 1.4.0 |
 | [n.exp](n.exp/README.md) (`nexp`) | Terminal file manager: browse, copy, move, trash, archives, permissions; touch-friendly | 1.0 | 10 | 1.0.0 |
-| [n.panel](n.panel/README.md) (`npanel`) | Web control panel for the server: files, services, processes, users, network, logs | 1.0 | 14 | 1.3.3 |
+| [n.panel](n.panel/README.md) (`npanel`) | Web control panel for the server: files, services, processes, users, network, logs | 1.0 | 15 | 1.3.3 |
 | [n.stk](n.stk/README.md) (VPS STK 2) | Server control panel: nginx, services, ports, backups, firewall, users and SSH, diagnostics | 1.0 | 25 | 2.5.2 |
 | [n.mail](n.mail/README.md) | Mail client (terminal and web) on top of Postfix and Dovecot | 1.0 | 12 | 1.2.0 |
 | [n.bots](n.bots/README.md) | Telegram bots: Sentinel (server watcher), n.music, Notes, website uploader | 1.0 | 15 | 1.5.1 |

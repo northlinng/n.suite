@@ -24,6 +24,20 @@
             h('label', { cls: 'chk' }, pwOn, 'Разрешить вход по паролю (если выключить, войти можно только по ключу SSH)'),
             h('div', { cls: 'row' }, h('label', { text: 'Разрешённые имена сервера' }), hosts), h('div', { cls: 'dim tiny', text: 'Домены, по которым открывается панель через nginx. Адреса localhost и числовые IP разрешены всегда.' }),
             h('div', { cls: 'row' }, h('label', { text: 'Лимит загрузки, МБ' }), up), h('div', { cls: 'row' }, D.btn('Сохранить', function () { D.post('panel/settings', { idle_minutes: idle.value, leave_seconds: leave.value, allow_password: pwOn.checked, allowed_hosts: hosts.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean), max_upload_mb: up.value }).then(function () { D.toast('Сохранено'); }).catch(D.fail); }, { primary: true, icon: 'save' }))]));
+          var alertBox = h('div');
+          D.get('alerts/status').then(function (a) {
+            if (!a.available) { alertBox.appendChild(h('div', { cls: 'dim', text: 'Оповещения недоступны: не найдена общая библиотека n.ui набора.' })); return; }
+            var on = h('input', { type: 'checkbox', checked: !!cfg.alerts }), hist = h('div', { cls: 'dim tiny' });
+            function drawHist(rows) { D.clear(hist); (rows.length ? rows : [{ text: 'Событий пока не было.' }]).forEach(function (e) { hist.appendChild(h('div', { text: (e.ts ? D.dt(e.ts) + '  ' : '') + e.text + (e.ts ? (e.sent ? '  (отправлено)' : '  (ждёт отправки)') : '') })); }); }
+            drawHist(a.history);
+            alertBox.appendChild(D.group('Оповещения в Telegram', [
+              h('label', { cls: 'chk' }, on, 'Присылать важные события панели: вход с нового адреса, подбор пароля, смена ключей и паролей, перезагрузка'),
+              h('div', { cls: 'dim tiny', text: 'Доставляет бот n.bots (Сторож) тем, кто указан в его настройках. Без бота события накапливаются в очереди.' }),
+              h('div', { cls: 'row' }, D.btn('Сохранить', function () { D.post('panel/settings', { alerts: on.checked }).then(function () { D.toast('Сохранено'); }).catch(D.fail); }, { primary: true, icon: 'save' }),
+                D.btn('Отправить проверочное', function () { D.post('alerts/test').then(function () { D.toast('Поставлено в очередь, придёт в течение минуты'); }).catch(D.fail); })),
+              h('b', { text: 'Последние события' }), hist]));
+          }).catch(function () { });
+          box.appendChild(alertBox);
           var klist = h('div'), keys = d.keys || {};
           function drawKeys() {
             D.clear(klist); var n = 0;

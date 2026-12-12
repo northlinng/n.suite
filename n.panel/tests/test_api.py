@@ -542,3 +542,36 @@ class SshKeysTests(Base):
         self.assertEqual(self.call("/api/sshkeys/users")[0], 200)
         self.assertEqual(self.call("/api/sshkeys/add", {"name": "root", "key": "мусор"})[0], 400)
         self.assertEqual(self.call("/api/sshkeys/list?name=no-such-user-x")[0], 404)
+
+
+class AlertsTests(Base):
+    def test_events_for_important_actions(self):
+        import tempfile
+        from npanel import alerts
+        from nui import events
+        d = tempfile.mkdtemp()
+        os.environ["NSUITE_EVENTS"] = d
+        try:
+            alerts.notify("admin", "1.1.1.1", "login")                 # первый вход только запоминается
+            self.assertEqual(events.queue_size(), 0)
+            alerts.notify("admin", "1.1.1.1", "login")
+            self.assertEqual(events.queue_size(), 0)
+            alerts.notify("admin", "2.2.2.2", "login")                 # новый адрес
+            self.assertEqual(events.queue_size(), 1)
+            for _ in range(3):
+                alerts.notify("", "3.3.3.3", "login-failed")
+            self.assertEqual(events.queue_size(), 2)                   # только после третьей неудачи
+            alerts.notify("admin", "1.1.1.1", "ssh-key-add", "root SHA256:x")
+            self.assertEqual(events.queue_size(), 3)
+            alerts.notify("admin", "1.1.1.1", "mkdir", "/tmp/a")      # обычное действие не шумит
+            self.assertEqual(events.queue_size(), 3)
+        finally:
+            os.environ.pop("NSUITE_EVENTS", None)
+
+    def test_status_and_test_endpoint(self):
+        os.environ["NSUITE_EVENTS"] = tempfile.mkdtemp()
+        self.addCleanup(os.environ.pop, "NSUITE_EVENTS", None)
+        self.login()
+        st = self.call("/api/alerts/status")[1]
+        self.assertTrue(st["available"])
+        self.assertEqual(self.call("/api/alerts/test", {})[0], 200)
