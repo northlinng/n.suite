@@ -1,4 +1,4 @@
-# n.core (nsuite) 1.0 (Build 15)
+# n.core (nsuite) 1.0 (Build 16)
 
 English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
@@ -34,7 +34,7 @@ Installation, removal and doctor --fix require root privileges.
 
 ## Versions
 
-The displayed version format is 1.0 (Build 15); internal comparisons and the registry use 1.0+15.
+The displayed version format is 1.0 (Build 16); internal comparisons and the registry use 1.0+16.
 
 The version is defined in nsuite/__init__.py using __version__ and __build__. New-format entries are considered newer than legacy x.y.z entries. nsuite update does not downgrade installed applications.
 

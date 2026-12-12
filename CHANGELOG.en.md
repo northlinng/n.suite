@@ -8,7 +8,7 @@ Version format: VERSION (Build N). Public suite numbering starts at 1.0. Each ap
 |---|---:|---:|---:|
 | n.proxy | 1.0 | 10 | 1.0.1 |
 | n.ui | 1.0 | 16 | 1.4.3 |
-| n.core | 1.0 | 15 | 1.4.0 |
+| n.core | 1.0 | 16 | 1.4.0 |
 | n.exp | 1.0 | 10 | 1.0.0 |
 | n.panel | 1.0 | 16 | 1.3.3 |
 | n.stk | 1.0 | 25 | 2.5.2 |

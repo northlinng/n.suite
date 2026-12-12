@@ -39,7 +39,7 @@ library is used.
 |---|---|---|---|---|
 | [n.proxy](n.proxy/README.md) | Shared HTTP/HTTPS proxy library for network modules | 1.0 | 10 | 1.0.1 |
 | [n.ui](n.ui/README.md) | Shared library: terminal UI, suite manifest, shared config | 1.0 | 16 | 1.4.3 |
-| [n.core](n.core/README.md) (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.0 | 15 | 1.4.0 |
+| [n.core](n.core/README.md) (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.0 | 16 | 1.4.0 |
 | [n.exp](n.exp/README.md) (`nexp`) | Terminal file manager: browse, copy, move, trash, archives, permissions; touch-friendly | 1.0 | 10 | 1.0.0 |
 | [n.panel](n.panel/README.md) (`npanel`) | Web control panel for the server: files, services, processes, users, network, logs | 1.0 | 16 | 1.3.3 |
 | [n.stk](n.stk/README.md) (VPS STK 2) | Server control panel: nginx, services, ports, backups, firewall, users and SSH, diagnostics | 1.0 | 25 | 2.5.2 |
@@ -111,6 +111,14 @@ Options for `install` and `update`: `-o mail:no-service` (terminal client only, 
 An update replaces a program only when the version in the source is newer than the installed one. After an n.bots update,
 running bots are restarted automatically; stopped bots are left alone. Programs installed manually before `nsuite` existed
 are detected through `/opt/<program>/current`.
+
+## Works with TuffOS
+
+[TuffOS](https://github.com/northlinng/tuffos) is a separate project, a desktop in the terminal. Neither needs the other, but they fit together:
+
+- Its Store (tab **n.suite**, Ubuntu) installs, updates and removes programs through the ordinary `nsuite install|update|remove ID`, so nothing special is required here.
+- `stk`, `nexp`, `nmail` and `nbots` appear in its app list; its terminal windows pass mouse clicks and truecolor to our interfaces.
+- If `tuffos` is installed, `nsuite status` mentions it.
 
 ## Architecture in brief
 

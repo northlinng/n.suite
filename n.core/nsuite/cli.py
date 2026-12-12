@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import sys
 from typing import List, Optional
 
@@ -60,6 +61,8 @@ def cmd_status() -> int:
         mark = "●" if r["installed"] == "да" else "○"
         extra = "  ".join(x for x in (r["service"], r["note"]) if x)
         print(f" {mark} {r['title']:<{w}}  {suite.pretty(r['version']):<16} {extra}")
+    if shutil.which("tuffos"):
+        print("\n TuffOS найден: stk, nexp, nmail и nbots видны в его списке приложений, а Store ставит и обновляет набор через nsuite.")
     cfg = suite.config()
     if cfg:
         print(f"\n общий конфиг: {suite.config_path()}  (domain={cfg.get('domain', '—')})")
