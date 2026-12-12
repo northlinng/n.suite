@@ -96,6 +96,18 @@ def init_mode() -> None:
     MODE = m if m in MODES else "auto"
 
 
+def mouse_wanted(width: int) -> bool:
+    """Нужна ли мышь. На узком экране (телефон) — да. На широком мышь включена, если терминал сам
+    её ждёт: внутри TuffOS (переменная TUFFOS) или при NUI_MOUSE=1; иначе она мешала бы выделять текст.
+    Настройка ui.mouse: false — никогда, "always" — всегда."""
+    cfg = _ui_cfg().get("mouse", True)
+    if cfg is False or str(cfg).lower() in ("0", "false", "off", "no"):
+        return False
+    if cfg == "always" or os.environ.get("NUI_MOUSE") == "1" or os.environ.get("TUFFOS"):
+        return os.environ.get("NUI_MOUSE") != "0"
+    return is_compact(width)
+
+
 def is_compact(w: Optional[int] = None) -> bool:
     """Компактная раскладка: мобильный режим или узкое окно (меньше 80 колонок).
     Режим «компьютер» действует от 60 колонок: на более узком экране он не помещается."""
@@ -491,9 +503,7 @@ class Term:
 
     def _sync_mouse(self) -> None:
         """Мышь/тапы включаем только в компактном режиме (иначе мешает выделять текст)."""
-        want = False
-        if is_compact(self.size()[0]):
-            want = bool(_ui_cfg().get("mouse", True))
+        want = mouse_wanted(self.size()[0])
         if want != self._mouse:
             self._w("\x1b[?1000h\x1b[?1006h" if want else "\x1b[?1000l\x1b[?1006l")
             self._mouse = want

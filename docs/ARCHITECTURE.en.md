@@ -78,7 +78,7 @@ __label__ = f"{__version__} (Build {__build__})"
 | Application | Build | Previous version |
 |---|---:|---|
 | n.proxy | 10 | 1.0.1 |
-| n.ui | 16 | 1.4.3 |
+| n.ui | 17 | 1.4.3 |
 | n.core | 16 | 1.4.0 |
 | n.exp | 10 | 1.0.0 |
 | n.panel | 16 | 1.3.3 |

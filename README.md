@@ -38,7 +38,7 @@ library is used.
 | Program | What it does | Version | Build | Previous number |
 |---|---|---|---|---|
 | [n.proxy](n.proxy/README.md) | Shared HTTP/HTTPS proxy library for network modules | 1.0 | 10 | 1.0.1 |
-| [n.ui](n.ui/README.md) | Shared library: terminal UI, suite manifest, shared config | 1.0 | 16 | 1.4.3 |
+| [n.ui](n.ui/README.md) | Shared library: terminal UI, suite manifest, shared config | 1.0 | 17 | 1.4.3 |
 | [n.core](n.core/README.md) (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.0 | 16 | 1.4.0 |
 | [n.exp](n.exp/README.md) (`nexp`) | Terminal file manager: browse, copy, move, trash, archives, permissions; touch-friendly | 1.0 | 10 | 1.0.0 |
 | [n.panel](n.panel/README.md) (`npanel`) | Web control panel for the server: files, services, processes, users, network, logs | 1.0 | 16 | 1.3.3 |
@@ -119,6 +119,7 @@ are detected through `/opt/<program>/current`.
 - Its Store (tab **n.suite**, Ubuntu) installs, updates and removes programs through the ordinary `nsuite install|update|remove ID`, so nothing special is required here.
 - `stk`, `nexp`, `nmail` and `nbots` appear in its app list; its terminal windows pass mouse clicks and truecolor to our interfaces.
 - If `tuffos` is installed, `nsuite status` mentions it.
+- On wide screens mouse clicks in our interfaces are enabled when the `TUFFOS` environment variable is set (TuffOS terminal windows set it); `NUI_MOUSE=1` does the same anywhere, `NUI_MOUSE=0` turns the mouse off.
 
 ## Architecture in brief
 
@@ -131,7 +132,7 @@ are detected through `/opt/<program>/current`.
 - **Registry of installed programs.** `/etc/n-suite/installed.json`.
 - **Event bus.** Programs publish events (installer results, STK diagnostics); the Sentinel bot delivers them to
   Telegram unless notifications are switched off with `nsuite config`.
-- **Interface variables.** `NUI_MODE`, `NUI_ASCII`, `NUI_TRUECOLOR` (the legacy `STK_*` names are still accepted).
+- **Interface variables.** `NUI_MODE`, `NUI_ASCII`, `NUI_TRUECOLOR`, `NUI_MOUSE` (the legacy `STK_*` names are still accepted).
 
 A fuller description is in [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md).
 
