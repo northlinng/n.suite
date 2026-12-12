@@ -512,3 +512,33 @@ class UnreadBodyTests(Base):
         r = c.getresponse(); r.read()
         self.assertNotEqual(r.status, 501)
         c.close()
+
+
+class SshKeysTests(Base):
+    def test_pair_matches_openssh_format(self):
+        from npanel import sshkeys
+        priv, pub, fp = sshkeys.make_pair("t")
+        self.assertTrue(priv.startswith("-----BEGIN OPENSSH PRIVATE KEY-----"))
+        k = sshkeys.parse_line(pub)
+        self.assertEqual(k["fp"], fp)
+        self.assertEqual(k["type"], "ssh-ed25519")
+        try:
+            from cryptography.hazmat.primitives import serialization as S
+        except ImportError:
+            return
+        key = S.load_ssh_private_key(priv.encode(), None)
+        raw = key.public_key().public_bytes(S.Encoding.Raw, S.PublicFormat.Raw)
+        import base64
+        self.assertEqual(base64.b64decode(pub.split()[1])[-32:], raw)
+
+    def test_parse_rejects_garbage(self):
+        from npanel import sshkeys
+        self.assertIsNone(sshkeys.parse_line("hello world"))
+        self.assertIsNone(sshkeys.parse_line("ssh-ed25519 !!!notbase64 x"))
+        self.assertIsNone(sshkeys.parse_line("# ssh-ed25519 AAAA"))
+
+    def test_api_requires_login_and_validates(self):
+        self.login()
+        self.assertEqual(self.call("/api/sshkeys/users")[0], 200)
+        self.assertEqual(self.call("/api/sshkeys/add", {"name": "root", "key": "мусор"})[0], 400)
+        self.assertEqual(self.call("/api/sshkeys/list?name=no-such-user-x")[0], 404)

@@ -82,3 +82,18 @@ def verify(pub: bytes, msg: bytes, sig: bytes) -> bool:
         return False
     h = int.from_bytes(hashlib.sha512(sig[:32] + pub + msg).digest(), "little") % L
     return _eq(_mul(s, G), _add(R, _mul(h, A)))
+
+
+def publickey(seed: bytes) -> bytes:
+    """Открытый ключ Ed25519 из 32-байтного секрета (для создания пары ключей)."""
+    h = bytearray(hashlib.sha512(seed).digest()[:32])
+    h[0] &= 248
+    h[31] &= 127
+    h[31] |= 64
+    x, y, z, _t = _mul(int.from_bytes(h, "little"), G)
+    zi = _inv(z)
+    x, y = x * zi % P, y * zi % P
+    out = bytearray(y.to_bytes(32, "little"))
+    if x & 1:
+        out[31] |= 0x80
+    return bytes(out)
