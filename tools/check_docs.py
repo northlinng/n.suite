@@ -21,7 +21,7 @@ def main() -> int:
             if not os.path.exists(target):
                 bad.append(f"{os.path.relpath(path, ROOT)}: битая ссылка {m.group(1)}")
     titles = {"proxy": "n.proxy", "ui": "n.ui", "core": "n.core", "exp": "n.exp",
-              "panel": "n.panel", "stk": "n.stk", "mail": "n.mail", "bots": "n.bots"}
+              "panel": "n.panel", "stk": "n.stk", "mail": "n.mail", "bots": "n.bots", "watchdog": "n.watchdog"}
     for readme in ("README.md",):    # в README.ru.md таблицы версий нет
         with open(os.path.join(ROOT, readme), encoding="utf-8") as f:
             text = f.read()

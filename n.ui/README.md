@@ -1,4 +1,4 @@
-# n.ui 1.0 (Build 17)
+# n.ui 1.0 (Build 18)
 
 English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 

@@ -26,6 +26,7 @@ curl -fsSL https://raw.githubusercontent.com/northlinng/n.suite/main/get.sh | su
 | [n.core](n.core/README.md) (`nsuite`) | установка, обновление и удаление программ набора, `nhelp` |
 | [n.stk](n.stk/README.md) (`stk`) | панель сервера в терминале: nginx, службы, порты, бэкапы, файрвол, пользователи и SSH |
 | [n.panel](n.panel/README.md) (`npanel`) | веб-панель: файлы, службы, процессы, пользователи, сеть, логи |
+| [n.watchdog](n.watchdog/README.md) (`nwatch`) | запись SSH-сеансов выбранных пользователей и просмотр в реальном времени: кто подключён, что вводит и что видит |
 | [n.exp](n.exp/README.md) (`nexp`) | файловый менеджер в терминале, удобный и с телефона |
 | [n.mail](n.mail/README.md) (`nmail`) | почта (терминал и веб) поверх Postfix и Dovecot |
 | [n.bots](n.bots/README.md) (`nbots`) | Telegram-боты: Sentinel, n.music, Notes, загрузчик сайтов |

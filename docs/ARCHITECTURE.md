@@ -11,6 +11,7 @@ n.suite consists of eight Python packages that use the standard library only.
 | n.core | nsuite | Application | Suite manager: install, update, remove, status, nhelp, nsuite setup and nsuite config |
 | n.stk | stk | Application | Server control: nginx, services, ports, backups, firewall and users |
 | n.exp | nexp | Application | Terminal file manager |
+| n.watchdog | nwatch | Application | Запись и просмотр терминальных сеансов SSH |
 | n.mail | nmail | Application | Terminal and web mail client |
 | n.bots | nbots | Application | Telegram bots: Sentinel, n.music, Notes and website uploader |
 | n.panel | npanel | Application | Web-based server control panel |
@@ -22,7 +23,7 @@ Each application works independently. The shared layer consists of the interface
     n.ui/       Interface library (nui) and n.ui/nui/suite.json manifest
     n.proxy/    Proxy library (nproxy)
     n.core/     Suite manager (nsuite)
-    n.stk/      n.exp/      n.mail/      n.bots/      n.panel/
+    n.stk/      n.exp/      n.mail/      n.bots/      n.panel/      n.watchdog/
     tools/      Test runner and release helpers
     get.sh      install.sh  Installation entry points
     VERSION     Suite version
@@ -73,9 +74,10 @@ The suite starts public version numbering at 1.0. Each application has a version
 | Application | Build | Previous version |
 |---|---:|---|
 | n.proxy | 10 | 1.0.1 |
-| n.ui | 17 | 1.4.3 |
-| n.core | 16 | 1.4.0 |
+| n.ui | 18 | 1.4.3 |
+| n.core | 17 | 1.4.0 |
 | n.exp | 10 | 1.0.0 |
+| n.watchdog | 1 | новая программа |
 | n.panel | 16 | 1.3.3 |
 | n.stk | 25 | 2.5.2 |
 | n.mail | 12 | 1.2.0 |
