@@ -7,7 +7,7 @@
 | n.ui/ | Terminal UI library, manifest at n.ui/nui/suite.json |
 | n.proxy/ | Shared nproxy library |
 | n.core/ | Suite manager, nsuite |
-| n.stk/, n.exp/, n.mail/, n.bots/, n.panel/ | Applications |
+| n.stk/, n.exp/, n.mail/, n.bots/, n.panel/, n.watchdog/ | Applications |
 | tools/ | Test runner and release helpers |
 | docs/ | Installation, architecture, security and release documentation |
 

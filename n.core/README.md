@@ -1,4 +1,4 @@
-# n.core (nsuite) 1.0 (Build 16)
+# n.core (nsuite) 1.0 (Build 17)
 
 English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
@@ -34,7 +34,7 @@ Installation, removal and doctor --fix require root privileges.
 
 ## Versions
 
-The displayed version format is 1.0 (Build 16); internal comparisons and the registry use 1.0+16.
+The displayed version format is 1.0 (Build 17); internal comparisons and the registry use 1.0+17.
 
 The version is defined in nsuite/__init__.py using __version__ and __build__. New-format entries are considered newer than legacy x.y.z entries. nsuite update does not downgrade installed applications.
 
@@ -46,7 +46,7 @@ The wizard asks which applications and options to install, collects server setti
 |---|---|
 | Minimal | n.stk, n.exp |
 | Web server | n.stk, n.exp, n.panel |
-| Everything | n.stk, n.exp, n.mail, n.bots, n.panel |
+| Everything | n.stk, n.exp, n.mail, n.bots, n.panel, n.watchdog |
 
 Optional server settings include ufw, fail2ban, unattended security updates, ports 80 and 443, hostname, timezone, domain, administrator and a 1–16 GB swap file. Answers are validated before application.
 

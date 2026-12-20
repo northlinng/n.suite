@@ -58,7 +58,7 @@ The wizard selects applications and basic server settings, displays a plan and t
 |---|---|
 | Minimal (`min`) | stk, exp |
 | Web server (`web`) | stk, exp, panel |
-| Everything (`all`) | stk, exp, mail, bots, panel |
+| Everything (`all`) | stk, exp, mail, bots, panel, watchdog |
 
 Configurable server settings include ufw (the SSH port is opened first), fail2ban, unattended security updates, ports 80 and 443, hostname, timezone, domain, administrator name and a 1–16 GB swap file. The domain and administrator name are stored in `/etc/n-suite/config.json`.
 
@@ -106,7 +106,7 @@ Use `-y` to skip dependency-installation prompts. Options are defined in the man
 | `/var/cache/n-suite/src` | Source cache used for installation and updates |
 | `/var/lib/n-suite/events` | Event queue for Sentinel |
 
-Application directories include `/opt/n-core`, `/opt/n-vps-stk`, `/opt/n-exp`, `/opt/n-mail`, `/opt/n-suite` (n.bots) and `/opt/n-panel`. If a command with the same name already exists and is not owned by the suite, the installer exits without changing it.
+Application directories include `/opt/n-core`, `/opt/n-vps-stk`, `/opt/n-exp`, `/opt/n-mail`, `/opt/n-suite` (n.bots) `/opt/n-panel` and `/opt/n-watchdog`. If a command with the same name already exists and is not owned by the suite, the installer exits without changing it.
 
 Installation state is detected from `/opt/<name>/current`, not only from the registry. Applications installed before the unified installer are therefore detected as well.
 

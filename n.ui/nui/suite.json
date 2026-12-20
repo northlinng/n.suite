@@ -432,6 +432,55 @@
           "why": "вкладка «Файрвол» (можно установить из панели)"
         }
       ]
+    },
+    "watchdog": {
+      "title": "n.watchdog",
+      "kind": "app",
+      "dir": "n.watchdog",
+      "pkg": "nwatch",
+      "pkgpath": "n.watchdog/nwatch",
+      "desc": "Контроль за пользователями сервера: запись терминальных сеансов SSH и просмотр в реальном времени",
+      "base": "/opt/n-watchdog",
+      "bins": [
+        "nwatch"
+      ],
+      "units": [
+        "n-watchdog.service"
+      ],
+      "requires": [
+        "ui"
+      ],
+      "options": {
+        "no-service": {
+          "title": "только файлы и команда nwatch, без службы systemd",
+          "args": [
+            "--no-service"
+          ]
+        }
+      },
+      "commands": [
+        {
+          "name": "nwatch",
+          "desc": "кто сейчас на сервере: список, живой просмотр, завершить сеанс, написать пользователю"
+        },
+        {
+          "name": "nwatch users add ИМЯ",
+          "desc": "начать следить за пользователем (его входы по SSH идут через запись)"
+        },
+        {
+          "name": "nwatch live [ИМЯ]",
+          "desc": "смотреть сеанс в реальном времени (q выход, k завершить, m написать)"
+        },
+        {
+          "name": "nwatch replay ID",
+          "desc": "воспроизвести записанный сеанс"
+        },
+        {
+          "name": "nwatch ls -a",
+          "desc": "список сеансов, включая завершённые"
+        }
+      ],
+      "deps": []
     }
   }
 }

@@ -11,6 +11,7 @@ n.suite consists of eight Python packages that use only the Python standard libr
 | n.core | `nsuite` | Application | Suite manager: installation, updates, removal, status, `nhelp`, `nsuite setup` and `nsuite config` |
 | n.stk | `stk` | Application | Server control toolkit for nginx, services, ports, backups, firewall and users |
 | n.exp | `nexp` | Application | Terminal file manager |
+| n.watchdog | `nwatch` | Application | Recording and live viewing of users' SSH terminal sessions |
 | n.mail | `nmail` | Application | Terminal and web mail client |
 | n.bots | `nbots` | Application | Telegram bots: Sentinel, n.music, Notes and website uploads |
 | n.panel | `npanel` | Application | Web-based server control panel |
@@ -28,6 +29,7 @@ n.exp/      Terminal file manager
 n.mail/     Mail client
 n.bots/     Telegram bots
 n.panel/    Web control panel
+n.watchdog/ Session recorder and viewer
 tools/      run_tests.sh, noemoji.py, build_release.py
 get.sh      Standalone installer entry point
 install.sh Repository installer entry point
@@ -78,9 +80,10 @@ __label__ = f"{__version__} (Build {__build__})"
 | Application | Build | Previous version |
 |---|---:|---|
 | n.proxy | 10 | 1.0.1 |
-| n.ui | 17 | 1.4.3 |
-| n.core | 16 | 1.4.0 |
+| n.ui | 18 | 1.4.3 |
+| n.core | 17 | 1.4.0 |
 | n.exp | 10 | 1.0.0 |
+| n.watchdog | 1 | new application |
 | n.panel | 16 | 1.3.3 |
 | n.stk | 25 | 2.5.2 |
 | n.mail | 12 | 1.2.0 |
