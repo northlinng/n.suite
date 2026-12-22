@@ -111,6 +111,12 @@ def ensure(dirs: List[str], log: Callable[[str], None] = print, release: bool = 
         _git(["reset", "--hard", "FETCH_HEAD"], cwd=cache)
     _git(["sparse-checkout", "add"] + list(dirs), cwd=cache)
     missing = [d for d in dirs if not os.path.isdir(os.path.join(cache, d))]
+    if missing and tag:
+        # программа появилась после релиза: из такого релиза её не обновить
+        log(f"В релизе {tag} ещё нет: {', '.join(missing)}. Беру ветку main.")
+        _git(["fetch", "--depth", "1", "origin"], cwd=cache)
+        _git(["reset", "--hard", "FETCH_HEAD"], cwd=cache)
+        missing = [d for d in dirs if not os.path.isdir(os.path.join(cache, d))]
     if missing:
         raise SourceError(f"В репозитории нет каталогов: {', '.join(missing)}")
     return cache

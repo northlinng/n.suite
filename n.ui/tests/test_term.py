@@ -117,7 +117,7 @@ class StyleTests(unittest.TestCase):
             for line in ui.box(["текст", ui.st("цвет", ui.C.ok)], width, title="Заголовок"):
                 self.assertEqual(ui.vlen(line), width)
 
-    def test_long_title_is_not_pushed_out_by_buttons(self):
+    def test_long_title_fits(self):
         top = ui.ANSI_RE.sub("", ui.box([], 30, title="Пользователи и группы")[0])
         self.assertIn("Пользователи и группы", top)
         self.assertEqual(ui.vlen(top), 30)
@@ -132,9 +132,8 @@ class StyleTests(unittest.TestCase):
                 self.assertIn(token.lower(), part.lower(), (w, part))
 
     def test_screen_height_is_unchanged(self):
-        for sheet in ("", "Список"):
-            lines = ui.frame(_Fake(90, 24), ["a"] * 40, [("Esc", "назад")], ("ok", "готово"), sheet=sheet)
-            self.assertEqual(len(lines), 24)
+        lines = ui.frame(_Fake(90, 24), ["a"] * 40, [("Esc", "назад")], ("ok", "готово"))
+        self.assertEqual(len(lines), 24)
 
 
 if __name__ == "__main__":

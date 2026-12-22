@@ -1,6 +1,6 @@
 # n.watchdog Changelog
 
-## 1.0 (Build 3) — Initial release
+## 1.0 (Build 4) — Initial release
 
 - Live view and replay use an n.ui-style bottom bar (n. badge, session details, key chips); `nwatch ls` and `nwatch status` are coloured.
 - The message of the day is printed by the recorder, because sshd skips it when a forced command is set.

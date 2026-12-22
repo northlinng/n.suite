@@ -1,4 +1,4 @@
-# n.core (nsuite) 1.0 (Build 18)
+# n.core (nsuite) 1.0 (Build 19)
 
 English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
@@ -34,7 +34,7 @@ Installation, removal and doctor --fix require root privileges.
 
 ## Versions
 
-The displayed version format is 1.0 (Build 18); internal comparisons and the registry use 1.0+18.
+The displayed version format is 1.0 (Build 19); internal comparisons and the registry use 1.0+19.
 
 The version is defined in nsuite/__init__.py using __version__ and __build__. New-format entries are considered newer than legacy x.y.z entries. nsuite update does not downgrade installed applications.
 
@@ -71,7 +71,7 @@ Source selection follows this order:
 1. The local repository clone from which the manager was launched, or the directory set by NSUITE_REPO.
 2. Otherwise, a sparse checkout is fetched from NSUITE_URL (default: https://github.com/northlinng/n.suite). The source cache is stored in /var/cache/n-suite/src and expanded as needed.
 
-nsuite update detects the latest GitHub release and uses its tag. If no releases exist, it uses main. A GitHub connection error does not silently fall back to main; run nsuite update --main explicitly if needed.
+nsuite update detects the latest GitHub release and uses its tag. If no releases exist, or the release predates an installed program, it uses main. A GitHub connection error does not silently fall back to main; run nsuite update --main explicitly if needed.
 
 Only applications whose source version is newer than the installed version are updated.
 
