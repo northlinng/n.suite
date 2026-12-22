@@ -48,7 +48,7 @@ library is used.
 | [n.core](n.core/README.md) (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.0 | 18 |
 | [n.exp](n.exp/README.md) (`nexp`) | Terminal file manager: browse, copy, move, trash, archives, permissions; touch-friendly | 1.0 | 10 |
 | [n.panel](n.panel/README.md) (`npanel`) | Web control panel for the server: files, services, processes, users, network, logs | 1.0 | 17 |
-| [n.watchdog](n.watchdog/README.md) (`nwatch`) | Records SSH terminal sessions of chosen users and shows them live: who is connected, what they type and what the terminal prints | 1.0 | 2 |
+| [n.watchdog](n.watchdog/README.md) (`nwatch`) | Records SSH terminal sessions of chosen users and shows them live: who is connected, what they type and what the terminal prints | 1.0 | 3 |
 | [n.stk](n.stk/README.md) (VPS STK 2) | Server control panel: nginx, services, ports, backups, firewall, users and SSH, diagnostics | 1.0 | 25 |
 | [n.mail](n.mail/README.md) | Mail client (terminal and web) on top of Postfix and Dovecot | 1.0 | 12 |
 | [n.bots](n.bots/README.md) | Telegram bots: Sentinel (server watcher), n.music, Notes, website uploader | 1.0 | 15 |

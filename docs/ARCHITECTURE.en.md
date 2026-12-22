@@ -83,7 +83,7 @@ __label__ = f"{__version__} (Build {__build__})"
 | n.ui | 19 | 1.4.3 |
 | n.core | 18 | 1.4.0 |
 | n.exp | 10 | 1.0.0 |
-| n.watchdog | 2 | new application |
+| n.watchdog | 3 | new application |
 | n.panel | 17 | 1.3.3 |
 | n.stk | 25 | 2.5.2 |
 | n.mail | 12 | 1.2.0 |
