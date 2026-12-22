@@ -15,7 +15,7 @@ from . import PRODUCT, __label__, proto, store
 HELP = f"""{PRODUCT} {__label__}: контроль за терминальными сеансами пользователей сервера
 
   nwatch                    интерфейс: кто сейчас на сервере, живой просмотр, завершить, написать
-  nwatch ls [-a]            список сеансов (-a: и завершённые)
+  nwatch ls [-a]            идущие сеансы (-a: и завершённые, и совсем короткие)
   nwatch live [ID|ИМЯ]      смотреть сеанс в реальном времени (q выход, k завершить, m написать)
   nwatch replay ID [-s N]   воспроизвести запись (N: скорость, по умолчанию 1)
   nwatch cmds ID            введённые команды с временем
@@ -72,16 +72,19 @@ def state_of(m: Dict[str, Any]) -> str:
     return {"ended": "завершён", "lost": "оборван"}.get(m.get("state", ""), "завершён")
 
 
-def fetch(all_: bool = True) -> List[Dict[str, Any]]:
-    r = proto.call({"op": "ls"})
+def fetch(all_: bool = True, short: bool = False) -> List[Dict[str, Any]]:
+    """all_ — и завершённые сеансы; short — и совсем короткие (меньше min_secs: проверки клиента вроде `true`)."""
+    r = proto.call({"op": "ls", "all": short})
     if r.get("ok"):
-        return [m for m in r["items"] if all_ or m.get("state") not in ("ended", "lost") and m.get("active")]
-    return [m for m in store.list_meta() if all_ or m.get("active")]
+        items = r["items"]
+    else:
+        items = store.visible(store.list_meta(), float(store.load_config().get("min_secs", 3)), short)
+    return [m for m in items if all_ or m.get("state") not in ("ended", "lost") and m.get("active")]
 
 
 def pick(ref: str) -> Optional[str]:
     """ID по полному id, окончанию или имени пользователя (берётся самый свежий идущий сеанс)."""
-    items = fetch(True)
+    items = fetch(True, True)
     for m in items:
         if m["id"] == ref:
             return ref
@@ -222,12 +225,13 @@ def cmd_status() -> int:
     else:
         print("  служба: " + r.get("error", "не работает"))
     print("  следим за: " + (", ".join(cfg["users"]) or "никем"))
+    print(f"  короткие сеансы (до {cfg['min_secs']} с) в списках скрыты и стираются через {cfg['short_keep_days']} дн.")
     print(f"  если службы нет: {'не пускать' if cfg['fail'] == 'closed' else 'пускать без записи'}  | хранить: {cfg['keep_days']} дн.  | предупреждение пользователю: {'да' if cfg['banner'] else 'нет'}")
     return 0
 
 
 def cmd_ls(args: List[str]) -> int:
-    items = fetch(True if "-a" in args else False)
+    items = fetch("-a" in args, "-a" in args)
     if not items:
         print("Сеансов нет." if "-a" in args else "Сейчас никто из наблюдаемых не подключён (nwatch ls -a: все записи).")
         return 0

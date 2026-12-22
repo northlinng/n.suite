@@ -514,6 +514,52 @@ class SuiteTests(Base):
         self.assertEqual(self.call("/api/suite/run", {"action": "bogus"})[0], 400)
 
 
+class WatchTests(Base):
+    def setUp(self):
+        super().setUp()
+        import tempfile
+        self.nw = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.nw, "sessions"))
+        os.environ.update(NWATCH_DIR=self.nw, NWATCH_ETC=self.nw, NWATCH_SOCK=os.path.join(self.nw, "none.sock"))
+        self.sid = "20261220-120000-vasya-ab12"
+        with open(os.path.join(self.nw, "sessions", self.sid + ".cast"), "w", encoding="utf-8") as f:
+            f.write(json.dumps({"version": 2, "width": 100, "height": 30, "timestamp": 1000}) + "\n")
+            f.write(json.dumps([0.1, "o", "$ "]) + "\n" + json.dumps([0.5, "i", "ls\r"]) + "\n" + json.dumps([0.6, "o", "a b\r\n"]) + "\n")
+            f.write('[0.9, "o", "частич')                       # недописанная строка не должна отдаваться
+        with open(os.path.join(self.nw, "sessions", self.sid + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"id": self.sid, "user": "vasya", "ip": "1.2.3.4", "start": 1000, "active": False, "state": "ended", "ncmds": 1, "last_cmd": "ls"}, f)
+        with open(os.path.join(self.nw, "config.json"), "w", encoding="utf-8") as f:
+            json.dump({"users": ["vasya"]}, f)
+
+    def tearDown(self):
+        for k in ("NWATCH_DIR", "NWATCH_ETC", "NWATCH_SOCK"):
+            os.environ.pop(k, None)
+        shutil.rmtree(self.nw, ignore_errors=True)
+
+    def test_status_events_and_cmds(self):
+        self.login()
+        r = self.call("/api/watch/status")
+        self.assertEqual(r[0], 200)
+        d = r[1]
+        self.assertTrue(d["installed"]); self.assertFalse(d["up"])
+        self.assertEqual(d["items"][0]["user"], "vasya"); self.assertEqual(d["users"], ["vasya"])
+        r = self.call("/api/watch/events?id=" + self.sid)
+        d = r[1]
+        self.assertEqual((d["cols"], d["rows"]), (100, 30))
+        self.assertEqual([e[1] for e in d["events"]], ["o", "i", "o"])
+        r2 = self.call("/api/watch/events?id=%s&from=%d" % (self.sid, d["next"]))[1]
+        self.assertEqual(r2["events"], [])                           # недописанная строка ждёт
+        d3 = self.call("/api/watch/cmds?id=" + self.sid)[1]
+        self.assertEqual([c["cmd"] for c in d3["items"]], ["ls"])
+
+    def test_validation(self):
+        self.login()
+        self.assertEqual(self.call("/api/watch/events?id=../../etc/passwd")[0], 400)
+        self.assertEqual(self.call("/api/watch/kill", {"id": "../x"})[0], 400)
+        self.assertEqual(self.call("/api/watch/users", {"op": "add", "name": "x; rm -rf /"})[0], 400)
+        self.assertEqual(self.call("/api/watch/kill", {"id": self.sid})[0], 502)    # службы нет
+
+
 class UnreadBodyTests(Base):
     def test_rejected_post_does_not_poison_connection(self):
         import http.client

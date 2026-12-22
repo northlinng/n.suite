@@ -44,11 +44,11 @@ library is used.
 | Program | What it does | Version | Build |
 |---|---|---|---|
 | [n.proxy](n.proxy/README.md) | Shared HTTP/HTTPS proxy library for network modules | 1.0 | 10 |
-| [n.ui](n.ui/README.md) | Shared library: terminal UI, suite manifest, shared config | 1.0 | 18 |
-| [n.core](n.core/README.md) (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.0 | 17 |
+| [n.ui](n.ui/README.md) | Shared library: terminal UI, suite manifest, shared config | 1.0 | 19 |
+| [n.core](n.core/README.md) (`nsuite`) | Suite manager: install, update, remove, status, dependency check, `nhelp` | 1.0 | 18 |
 | [n.exp](n.exp/README.md) (`nexp`) | Terminal file manager: browse, copy, move, trash, archives, permissions; touch-friendly | 1.0 | 10 |
-| [n.panel](n.panel/README.md) (`npanel`) | Web control panel for the server: files, services, processes, users, network, logs | 1.0 | 16 |
-| [n.watchdog](n.watchdog/README.md) (`nwatch`) | Records SSH terminal sessions of chosen users and shows them live: who is connected, what they type and what the terminal prints | 1.0 | 1 |
+| [n.panel](n.panel/README.md) (`npanel`) | Web control panel for the server: files, services, processes, users, network, logs | 1.0 | 17 |
+| [n.watchdog](n.watchdog/README.md) (`nwatch`) | Records SSH terminal sessions of chosen users and shows them live: who is connected, what they type and what the terminal prints | 1.0 | 2 |
 | [n.stk](n.stk/README.md) (VPS STK 2) | Server control panel: nginx, services, ports, backups, firewall, users and SSH, diagnostics | 1.0 | 25 |
 | [n.mail](n.mail/README.md) | Mail client (terminal and web) on top of Postfix and Dovecot | 1.0 | 12 |
 | [n.bots](n.bots/README.md) | Telegram bots: Sentinel (server watcher), n.music, Notes, website uploader | 1.0 | 15 |
@@ -117,15 +117,6 @@ An update replaces a program only when the version in the source is newer than t
 running bots are restarted automatically; stopped bots are left alone. Programs installed manually before `nsuite` existed
 are detected through `/opt/<program>/current`.
 
-## Works with TuffOS
-
-[TuffOS](https://github.com/northlinng/tuffos) is a separate project, a desktop in the terminal. Neither needs the other, but they fit together:
-
-- Its Store (tab **n.suite**, Ubuntu) installs, updates and removes programs through the ordinary `nsuite install|update|remove ID`, so nothing special is required here.
-- `stk`, `nexp`, `nmail` and `nbots` appear in its app list; its terminal windows pass mouse clicks and truecolor to our interfaces.
-- If `tuffos` is installed, `nsuite status` mentions it.
-- On wide screens mouse clicks in our interfaces are enabled when the `TUFFOS` environment variable is set (TuffOS terminal windows set it); `NUI_MOUSE=1` does the same anywhere, `NUI_MOUSE=0` turns the mouse off.
-
 ## Architecture in brief
 
 - **Shared libraries.** n.ui and n.proxy are copied by the installers into each release of every program, so each program
@@ -137,7 +128,7 @@ are detected through `/opt/<program>/current`.
 - **Registry of installed programs.** `/etc/n-suite/installed.json`.
 - **Event bus.** Programs publish events (installer results, STK diagnostics); the Sentinel bot delivers them to
   Telegram unless notifications are switched off with `nsuite config`.
-- **Interface variables.** `NUI_MODE`, `NUI_ASCII`, `NUI_TRUECOLOR`, `NUI_MOUSE` (the legacy `STK_*` names are still accepted).
+- **Interface variables.** `NUI_MODE`, `NUI_ASCII`, `NUI_TRUECOLOR` (the legacy `STK_*` names are still accepted).
 
 A fuller description is in [docs/ARCHITECTURE.en.md](docs/ARCHITECTURE.en.md).
 

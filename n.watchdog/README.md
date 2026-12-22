@@ -1,4 +1,4 @@
-# n.watchdog 1.0 (Build 1)
+# n.watchdog 1.0 (Build 2)
 
 English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
@@ -60,6 +60,8 @@ Commands: `nwatch ls [-a]`, `live [ID|USER]`, `replay ID [-s SPEED]`, `cmds ID`,
 | fail | closed | If the service is down: `closed` refuses logins of monitored users, `open` lets them in without recording |
 | banner | true | Show the user a line saying the session is recorded |
 | keep_days | 30 | How long to keep recordings |
+| min_secs | 3 | Finished sessions shorter than this (client probes such as `true`, `uname`) are hidden from lists; they are still recorded and shown with `nwatch ls -a` |
+| short_keep_days | 1 | How long to keep those short sessions |
 | max_mb | 100 | Size limit of one recording; later output is not written to the file but is still visible live |
 
 ## Limits

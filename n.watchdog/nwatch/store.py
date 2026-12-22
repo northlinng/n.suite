@@ -46,7 +46,8 @@ def new_id(user: str) -> str:
 
 # ───── настройки ─────
 
-DEFAULTS: Dict[str, Any] = {"users": [], "fail": "closed", "banner": True, "keep_days": 30, "max_mb": 100}
+DEFAULTS: Dict[str, Any] = {"users": [], "fail": "closed", "banner": True, "keep_days": 30, "max_mb": 100,
+                            "min_secs": 3, "short_keep_days": 1}
 
 
 def load_config() -> Dict[str, Any]:
@@ -183,14 +184,30 @@ def read_cast(sid: str, tail_bytes: int = 0) -> Tuple[Dict[str, Any], List[Event
     return header, events
 
 
-def purge(days: int) -> int:
-    """Удалить записи старше days суток. Возвращает число удалённых сеансов."""
+def is_short(m: Dict[str, Any], min_secs: float, now: Optional[float] = None) -> bool:
+    """Завершившийся сеанс короче min_secs секунд: проверки клиента (`true`, `uname`), мгновенные входы."""
+    if m.get("active") or min_secs <= 0:
+        return False
+    return (m.get("end") or m.get("start", 0)) - m.get("start", 0) < min_secs
+
+
+def visible(items: List[Dict[str, Any]], min_secs: float, show_short: bool = False) -> List[Dict[str, Any]]:
+    """Идущие сеансы показываются всегда, короткие завершённые — только по запросу."""
+    return list(items) if show_short else [m for m in items if not is_short(m, min_secs)]
+
+
+def purge(days: int, short_days: int = 0, min_secs: float = 0) -> int:
+    """Удалить записи старше days суток, а короткие (см. is_short) — старше short_days. Возвращает число сеансов."""
     if days <= 0:
         return 0
-    limit = time.time() - days * 86400
+    now = time.time()
+    limit = now - days * 86400
+    short_limit = now - short_days * 86400 if short_days > 0 else None
     n = 0
     for m in list_meta():
-        if not m.get("active") and m.get("end", m.get("start", 0)) < limit:
+        ended = m.get("end", m.get("start", 0))
+        old = ended < limit or (short_limit is not None and is_short(m, min_secs) and ended < short_limit)
+        if not m.get("active") and old:
             for p in (cast_path(m["id"]), meta_path(m["id"])):
                 try:
                     os.unlink(p)
