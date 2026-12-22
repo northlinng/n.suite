@@ -1,4 +1,4 @@
-# n.watchdog 1.0 (Build 4)
+# n.watchdog 1.0 (Build 5)
 
 English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 

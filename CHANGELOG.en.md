@@ -8,13 +8,13 @@ Version format: VERSION (Build N). Public suite numbering starts at 1.0. Each ap
 |---|---:|---:|---:|
 | n.proxy | 1.0 | 10 | 1.0.1 |
 | n.ui | 1.0 | 20 | 1.4.3 |
-| n.core | 1.0 | 19 | 1.4.0 |
-| n.exp | 1.0 | 10 | 1.0.0 |
-| n.panel | 1.0 | 17 | 1.3.3 |
+| n.core | 1.0 | 20 | 1.4.0 |
+| n.exp | 1.0 | 11 | 1.0.0 |
+| n.panel | 1.0 | 18 | 1.3.3 |
 | n.stk | 1.0 | 25 | 2.5.2 |
 | n.mail | 1.0 | 12 | 1.2.0 |
-| n.bots | 1.0 | 15 | 1.5.1 |
-| n.watchdog | 1.0 | 4 | new application |
+| n.bots | 1.0 | 16 | 1.5.1 |
+| n.watchdog | 1.0 | 5 | new application |
 
 ### Suite
 

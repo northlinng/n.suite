@@ -1,7 +1,8 @@
 # n.core Changelog
 
-## 1.0 (Build 19) — Initial public release
+## 1.0 (Build 20) — Initial public release
 
+- The installer no longer deletes the freshly installed release when releases with the old numbering (1.x.y) are present.
 - Added nsuite install, update, remove, status and list commands.
 - Added interactive program selection, automatic dependency resolution and sparse downloads.
 - Added the nsuite setup wizard with presets, server options, JSON profiles and profile reapplication.

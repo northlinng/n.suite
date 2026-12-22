@@ -1,7 +1,8 @@
 # n.watchdog Changelog
 
-## 1.0 (Build 4) — Initial release
+## 1.0 (Build 5) — Initial release
 
+- The installer no longer deletes the freshly installed release when releases with the old numbering (1.x.y) are present.
 - Live view and replay use an n.ui-style bottom bar (n. badge, session details, key chips); `nwatch ls` and `nwatch status` are coloured.
 - The message of the day is printed by the recorder, because sshd skips it when a forced command is set.
 - Finished sessions shorter than `min_secs` (3 s by default; client probes like `true`) are hidden from lists but still recorded; `nwatch ls -a` shows them. They are removed after `short_keep_days`.

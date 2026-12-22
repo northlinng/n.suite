@@ -1,7 +1,7 @@
 """n.exp: файловый менеджер в терминале (проводник) для n.suite."""
 
 __version__ = "1.0"
-__build__ = 10
+__build__ = 11
 __label__ = f"{__version__} (Build {__build__})"
 PRODUCT = "n.exp"
 

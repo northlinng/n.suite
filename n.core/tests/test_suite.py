@@ -319,6 +319,33 @@ class OldReleaseTests(unittest.TestCase):
             self.assertTrue(any("ветку main" in x for x in log))
 
 
+class PruneReleasesTests(unittest.TestCase):
+    """Чистка старых релизов не удаляет только что установленный, даже если старая нумерация «новее»."""
+
+    def test_installers_keep_current_release(self):
+        import glob
+        import subprocess
+        import tempfile
+
+        root = os.path.join(os.path.dirname(__file__), "..", "..")
+        found = 0
+        for script in glob.glob(os.path.join(root, "*", "install.sh")):
+            with open(script, encoding="utf-8") as f:
+                lines = [ln for ln in f.read().splitlines() if ln.startswith('ls -1') and '/releases/*' in ln]
+            for line in lines:
+                found += 1
+                with tempfile.TemporaryDirectory() as base:
+                    names = ["1.1.0", "1.2.0", "1.3.2", "1.3.3", "1.0+17"]      # по порядку установки
+                    for i, name in enumerate(names):
+                        path = os.path.join(base, "releases", name)
+                        os.makedirs(path)
+                        os.utime(path, (1000 + i, 1000 + i))
+                    subprocess.run(["bash", "-c", 'set -Eeuo pipefail\nBASE="$1"; REL="$1/releases/1.0+17"; PREV="$1/releases/1.3.3"\n' + line,
+                                    "x", base], check=True)
+                    self.assertEqual(sorted(os.listdir(os.path.join(base, "releases"))), ["1.0+17", "1.3.2", "1.3.3"], script)
+        self.assertEqual(found, 5)
+
+
 if __name__ == "__main__":
     unittest.main()
 
