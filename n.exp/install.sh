@@ -73,5 +73,6 @@ if ! "$BIN/nexp" --selftest; then
   if [[ -n "$PREV" && -d "$PREV" ]]; then ln -sfn "$PREV" "$BASE/current.new" && mv -T "$BASE/current.new" "$BASE/current"; say "Возвращена предыдущая версия."; fi
   exit 1
 fi
-ls -1dv "$BASE"/releases/* 2>/dev/null | head -n -3 | xargs -r rm -rf
+# старые релизы: по времени установки, а не по номеру (прежние 1.x.y «старше» 1.0+N); текущий и предыдущий не трогаются
+ls -1dt "$BASE"/releases/* 2>/dev/null | { grep -vxF -e "$REL" -e "${PREV:-$REL}" || true; } | tail -n +2 | xargs -r rm -rf
 say "Готово: команда  nexp"

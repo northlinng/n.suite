@@ -1,7 +1,8 @@
 # n.exp Changelog
 
-## 1.0 (Build 10) — Initial public release
+## 1.0 (Build 11) — Initial public release
 
+- The installer no longer deletes the freshly installed release when releases with the old numbering (1.x.y) are present.
 - Added a terminal file manager with keyboard and touch controls, including mobile SSH support.
 - Added copy, move, rename, create and multi-select operations.
 - Added Trash with restore support and protection for critical system directories.

@@ -75,13 +75,13 @@ The suite starts public version numbering at 1.0. Each application has a version
 |---|---:|---|
 | n.proxy | 10 | 1.0.1 |
 | n.ui | 20 | 1.4.3 |
-| n.core | 19 | 1.4.0 |
-| n.exp | 10 | 1.0.0 |
-| n.watchdog | 4 | новая программа |
-| n.panel | 17 | 1.3.3 |
+| n.core | 20 | 1.4.0 |
+| n.exp | 11 | 1.0.0 |
+| n.watchdog | 5 | новая программа |
+| n.panel | 18 | 1.3.3 |
 | n.stk | 25 | 2.5.2 |
 | n.mail | 12 | 1.2.0 |
-| n.bots | 15 | 1.5.1 |
+| n.bots | 16 | 1.5.1 |
 
 ## Releases and installation rollback
 

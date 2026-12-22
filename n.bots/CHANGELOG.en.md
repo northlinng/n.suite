@@ -1,7 +1,8 @@
 # n.bots Changelog
 
-## 1.0 (Build 15) — Initial public release
+## 1.0 (Build 16) — Initial public release
 
+- The installer no longer deletes the freshly installed release when releases with the old numbering (1.x.y) are present.
 - Added the nbots manager for tokens, settings, service control, logs, connection tests and custom bots.
 - Added Sentinel server monitoring, health summaries, alerts, quiet hours, morning reports and administrator-approved service restarts through polkit.
 - Added delivery of suite-wide events, including STK backup and installer events.

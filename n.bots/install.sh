@@ -124,7 +124,8 @@ if [ -z "$DEST" ] && command -v systemctl >/dev/null; then
   done
 fi
 
-ls -1dv "$BASE"/releases/* 2>/dev/null | head -n -3 | xargs -r rm -rf
+# старые релизы: по времени установки, а не по номеру (прежние 1.x.y «старше» 1.0+N); текущий и предыдущий не трогаются
+ls -1dt "$BASE"/releases/* 2>/dev/null | { grep -vxF -e "$REL" -e "${PREV:-$REL}" || true; } | tail -n +2 | xargs -r rm -rf
 
 # — внешние программы (необязательные): что нужно, зачем и какой командой ставить —
 have_bin() { command -v "$1" >/dev/null 2>&1 || [ -x "/usr/local/bin/$1" ] || [ -x "/opt/deno/bin/$1" ] || [ -x "/usr/local/deno/bin/$1" ]; }

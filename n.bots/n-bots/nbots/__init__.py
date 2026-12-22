@@ -1,6 +1,6 @@
 """n.bots — менеджер и ядро Telegram-ботов n.suite."""
 __version__ = "1.0"
-__build__ = 15
+__build__ = 16
 __label__ = f"{__version__} (Build {__build__})"
 PRODUCT = "n.bots"
 

@@ -1,7 +1,7 @@
 """n.suite — менеджер набора: установка, статус, обновление и удаление программ."""
 
 __version__ = "1.0"
-__build__ = 19
+__build__ = 20
 __label__ = f"{__version__} (Build {__build__})"
 PRODUCT = "n.suite"
 
