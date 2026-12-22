@@ -36,6 +36,36 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(d.feed(raw[:3]) + d.feed(raw[3:]), "привет")
 
 
+class ShortSessionTests(unittest.TestCase):
+    def test_visible_hides_only_finished_short(self):
+        items = [{"id": "a", "start": 100, "end": 100.2},          # мгновенный `true`
+                 {"id": "b", "start": 100, "end": 160},            # обычный
+                 {"id": "c", "start": 100, "active": True}]        # идёт, ещё не ясно
+        ids = lambda x: [m["id"] for m in x]
+        self.assertEqual(ids(store.visible(items, 3)), ["b", "c"])
+        self.assertEqual(ids(store.visible(items, 3, True)), ["a", "b", "c"])
+        self.assertEqual(ids(store.visible(items, 0)), ["a", "b", "c"])
+
+    def test_motd_printed_by_recorder(self):
+        from nwatch import rec
+        d = tempfile.mkdtemp()
+        try:
+            a, b = os.path.join(d, "dyn"), os.path.join(d, "motd")
+            open(a, "w").write("Welcome\n")
+            open(b, "w").write("Second\n\n")
+            old = os.environ.get("NWATCH_MOTD")
+            os.environ["NWATCH_MOTD"] = f"{a}:{b}:{d}/нет"
+            try:
+                self.assertEqual(rec._motd(), "Welcome\r\nSecond\r\n")
+            finally:
+                if old is None:
+                    os.environ.pop("NWATCH_MOTD", None)
+                else:
+                    os.environ["NWATCH_MOTD"] = old
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
 class LiveTests(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
@@ -128,6 +158,13 @@ class LiveTests(unittest.TestCase):
         _h, ev = store.read_cast(m["id"])
         self.assertIn("piped-42", "".join(d for _t, k, d in ev if k == "o"))
         self.assertIn("echo piped-$((6*7))", [c[1] for c in store.commands(ev)])
+
+    def test_short_session_hidden_in_ls(self):
+        e = dict(os.environ); e.update(self.env, SSH_ORIGINAL_COMMAND="true", SSH_CONNECTION="10.1.2.3 5555 10.0.0.1 22")
+        subprocess.run([sys.executable, "-B", "-m", "nwatch", "rec"], input="", env=e, capture_output=True, text=True, timeout=20)
+        time.sleep(0.5)
+        self.assertNotIn("10.1.2.3", self.cli("ls").stdout)
+        self.assertIn("10.1.2.3", self.cli("ls", "-a").stdout)
 
     def test_file_transfer_is_metadata_only(self):
         e = dict(os.environ); e.update(self.env, SSH_ORIGINAL_COMMAND="rsync --server --sender . /nonexistent")

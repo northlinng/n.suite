@@ -155,7 +155,7 @@ class Daemon:
             self.sessions.pop(s.id, None)
 
     # ───── запросы администратора ─────
-    def listing(self, limit: int = 200) -> List[Dict[str, Any]]:
+    def listing(self, limit: int = 200, show_short: bool = False) -> List[Dict[str, Any]]:
         with self.lock:
             live = {sid: s.live() for sid, s in self.sessions.items()}
         rows = list(live.values())
@@ -164,13 +164,14 @@ class Daemon:
                 if m.get("active"):
                     m = dict(m, state="waiting")      # рекордер ещё может переподключиться
                 rows.append(m)
+        rows = store.visible(rows, float(self.cfg.get("min_secs", 3)), show_short)
         rows.sort(key=lambda m: m.get("start", 0), reverse=True)
         return rows[:limit]
 
     def admin(self, conn: socket.socket, msg: Dict[str, Any]) -> None:
         op = msg.get("op")
         if op == "ls":
-            proto.send(conn, {"ok": True, "items": self.listing(int(msg.get("limit") or 200))})
+            proto.send(conn, {"ok": True, "items": self.listing(int(msg.get("limit") or 200), bool(msg.get("all")))})
         elif op == "status":
             with self.lock:
                 n = len(self.sessions)
@@ -241,7 +242,7 @@ class Daemon:
                             m.update(active=False, end=time.time(), state="lost")
                             store.write_meta(m["id"], m)
                 if int(time.time()) % 3600 < 30:
-                    store.purge(int(self.cfg.get("keep_days", 30)))
+                    store.purge(int(self.cfg.get("keep_days", 30)), int(self.cfg.get("short_keep_days", 1)), float(self.cfg.get("min_secs", 3)))
             except Exception:  # noqa: BLE001
                 pass
 
@@ -325,7 +326,7 @@ def serve() -> int:
     srv = Server(path, d)
     os.chmod(path, 0o666)                 # подключиться может любой, но смотреть и управлять — только root
     threading.Thread(target=d.janitor, daemon=True).start()
-    store.purge(int(d.cfg.get("keep_days", 30)))
+    store.purge(int(d.cfg.get("keep_days", 30)), int(d.cfg.get("short_keep_days", 1)), float(d.cfg.get("min_secs", 3)))
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

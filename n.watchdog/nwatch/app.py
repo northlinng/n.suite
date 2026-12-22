@@ -12,10 +12,19 @@ from . import PRODUCT, __label__, cli, live, proto, store
 Row = Dict[str, Any]
 
 
+SHOW_SHORT = [False]
+
+
+def _toggle_short(term: Term, r: Optional[Row]) -> Any:
+    SHOW_SHORT[0] = not SHOW_SHORT[0]
+    message(term, "Короткие сеансы", ["Показываются и совсем короткие сеансы (проверки клиента, мгновенные входы)." if SHOW_SHORT[0] else "Короткие сеансы скрыты."], kind="info")
+    return None
+
+
 def _rows() -> List[Row]:
     now = time.time()
     rows = []
-    for m in cli.fetch(True):
+    for m in cli.fetch(True, SHOW_SHORT[0]):
         running = cli.state_of(m) == "идёт"
         idle = now - m["last"] if running and m.get("last") else 0
         dur = (m.get("end") or now) - m.get("start", now)
@@ -118,7 +127,8 @@ def run() -> int:
     cols = [Col("", "dot", 2, color=_color), Col("Пользователь", "user", 14), Col("Адрес", "ip", 16), Col("С", "since", 12),
             Col("Длится", "dur", 9), Col("Простой", "idle", 8), Col("Сейчас / последняя команда", "what", compact=False)]
     acts = [Act("k", "Завершить", _kill), Act("m", "Написать", _say), Act("c", "Команды", _cmds),
-            Act("r", "Запись", _replay), Act("u", "За кем следим", _users, needs_row=False)]
+            Act("r", "Запись", _replay), Act("u", "За кем следим", _users, needs_row=False),
+            Act("s", "Короткие", _toggle_short, needs_row=False)]
 
     def info() -> List[str]:
         cfg = store.load_config()

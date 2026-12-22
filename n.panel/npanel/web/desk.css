@@ -302,3 +302,7 @@ html:is([data-theme=xp],[data-theme=classic]) .btn{background:revert-layer!impor
 html:is([data-theme=xp],[data-theme=classic]) :is(input[type=text],input[type=password],input[type=number],input[type=search],select,textarea){background:revert-layer!important;border:revert-layer!important;box-shadow:revert-layer!important;color:revert-layer!important;font:revert-layer!important;padding:revert-layer!important;border-radius:revert-layer!important;height:revert-layer!important}
 html:is([data-theme=xp],[data-theme=classic]) :is(input[type=checkbox],input[type=radio]){position:static!important;opacity:1!important;appearance:auto!important;-webkit-appearance:auto!important;margin:0 6px 0 0}
 }
+.vtbox{flex:1;min-height:120px;overflow:auto;background:#101216;padding:6px}
+.vt{font-family:var(--mono);color:#d0d0d0;line-height:1.2;white-space:pre;min-width:min-content}
+.vtl{height:1.2em;white-space:pre}
+.vtcur{background:#d0d0d0;color:#101216}

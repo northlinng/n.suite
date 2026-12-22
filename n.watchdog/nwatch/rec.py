@@ -142,6 +142,21 @@ def _user_shell() -> str:
     return sh if sh and os.path.exists(sh) else "/bin/sh"
 
 
+def _motd() -> str:
+    """Сообщение дня. При ForceCommand sshd его сам не показывает, поэтому выводим здесь."""
+    paths = (os.environ.get("NWATCH_MOTD") or "/run/motd.dynamic:/etc/motd").split(":")
+    out = []
+    for p in paths:
+        try:
+            with open(p, encoding="utf-8", errors="replace") as f:
+                txt = f.read()
+        except OSError:
+            continue
+        if txt.strip():
+            out.append(txt.rstrip("\r\n") + "\n")
+    return "".join(out).replace("\r\n", "\n").replace("\n", "\r\n")
+
+
 def _fail(msg: str, cfg: Dict[str, Any]) -> int:
     """Службы нет. «closed» — не пускать, «open» — запустить оболочку без записи."""
     if cfg.get("fail") == "open":
@@ -313,6 +328,10 @@ def _run_pty(link: Link, sh: str, cmd: str, cols: int, rows: int) -> int:
             os._exit(127)
     os.close(slave)
     old = termios.tcgetattr(0)
+    if not cmd:
+        motd = _motd()
+        if motd:
+            os.write(1, motd.encode("utf-8", "replace"))
     tty.setraw(0)
     resized = [False]
     signal.signal(signal.SIGWINCH, lambda *_: resized.__setitem__(0, True))

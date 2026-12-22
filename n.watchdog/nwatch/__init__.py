@@ -1,7 +1,7 @@
 """n.watchdog: контроль за терминальными сеансами пользователей сервера для n.suite."""
 
 __version__ = "1.0"
-__build__ = 1
+__build__ = 2
 __label__ = f"{__version__} (Build {__build__})"
 PRODUCT = "n.watchdog"
 

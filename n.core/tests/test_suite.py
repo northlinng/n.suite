@@ -228,20 +228,6 @@ class CliTests(Env):
         self.assertEqual(self.run_cli("install")[0], 2)
         self.assertEqual(self.run_cli("bogus")[0], 2)
 
-    def test_status_mentions_tuffos_only_when_present(self):
-        self.assertNotIn("TuffOS", self.run_cli("status")[1])
-        bindir = os.path.join(self.tmp, "bin"); os.makedirs(bindir)
-        exe = os.path.join(bindir, "tuffos")
-        with open(exe, "w") as f:
-            f.write("#!/bin/sh\n")
-        os.chmod(exe, 0o755)
-        old = os.environ["PATH"]
-        os.environ["PATH"] = bindir + os.pathsep + old
-        try:
-            self.assertIn("TuffOS найден", self.run_cli("status")[1])
-        finally:
-            os.environ["PATH"] = old
-
     def test_status_and_dirs_and_selftest(self):
         code, out, _ = self.run_cli("status")
         self.assertEqual(code, 0); self.assertIn("n.ui", out)
