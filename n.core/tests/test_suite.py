@@ -281,6 +281,44 @@ class PickerTests(Env):
         self.assertEqual(suite.registry(), {})  # выход по q ничего не ставит
 
 
+class OldReleaseTests(unittest.TestCase):
+    """Релиз старше установленной программы: обновление берёт main, а не падает."""
+
+    def test_falls_back_to_main_when_release_lacks_a_program(self):
+        import subprocess
+        import tempfile
+        from unittest import mock
+        from nsuite import sources
+
+        with tempfile.TemporaryDirectory() as d:
+            origin = os.path.join(d, "origin")
+            os.makedirs(os.path.join(origin, "old"))
+
+            def git(*a):
+                subprocess.run(["git", "-C", origin, "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                               check=True, capture_output=True)
+
+            def add(name):
+                os.makedirs(os.path.join(origin, name), exist_ok=True)
+                open(os.path.join(origin, name, "f"), "w").close()
+                git("add", "-A")
+                git("commit", "-qm", name)
+
+            git("init", "-q", "-b", "main")
+            git("config", "uploadpack.allowFilter", "true")
+            add("old")
+            git("tag", "v1.0")
+            add("new")
+            log = []
+            with mock.patch.object(sources, "local_checkout", return_value=None), \
+                    mock.patch.object(sources, "cache_dir", return_value=os.path.join(d, "cache")), \
+                    mock.patch.object(sources, "latest_release", return_value="v1.0"), \
+                    mock.patch.object(sources, "url", return_value="file://" + origin):
+                root = sources.ensure(["old", "new"], log.append, release=True)
+            self.assertTrue(os.path.isdir(os.path.join(root, "new")))
+            self.assertTrue(any("ветку main" in x for x in log))
+
+
 if __name__ == "__main__":
     unittest.main()
 

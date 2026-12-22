@@ -9,7 +9,7 @@ import time
 import tty
 from typing import Any, Dict, List, Optional, Tuple
 
-from nui.term import C, COLOR, clip, on, pad, st, vlen
+from nui.term import C, COLOR, clip, pad, st, vlen
 
 from . import proto, store
 
@@ -29,7 +29,7 @@ def _clip(text: str, w: int) -> str:
 
 
 def _bar(text: str, hints: List[Tuple[str, str]], w: int) -> str:
-    """Строка состояния: левая часть (разделитель | делит сведения), справа плашки клавиш, как в доке n.ui."""
+    """Строка состояния: левая часть (разделитель | делит сведения), справа клавиши, как в подсказках n.ui."""
     if not COLOR:
         tail = "  " + "  ".join(f"{k} {lab}" for k, lab in hints) if hints else ""
         return REV + _clip(text.strip() + tail, w).ljust(w) + OFF
@@ -38,13 +38,13 @@ def _bar(text: str, hints: List[Tuple[str, str]], w: int) -> str:
     left = badge + " " + (st(parts[0], C.acc, bold=True) if parts else "")
     for x in parts[1:]:
         left += st("  \u00b7  ", C.faint) + st(x, C.text)
-    right = "  ".join(st(f" {k} ", C.black, C.acc) + " " + st(lab, C.dim) for k, lab in hints)
+    right = "  ".join(st(f" {k} ", C.black, C.dim) + " " + st(lab, C.dim) for k, lab in hints)
     if right:
         right += " "
     room = w - vlen(right) - 1
     if vlen(left) > room:
         left = clip(left, max(room, 1))
-    return on(C.panel, pad(left, max(room, 0) + 1) + right)
+    return pad(left, max(room, 0) + 1) + right
 
 
 class _Screen:

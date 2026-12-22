@@ -1,4 +1,4 @@
-# n.ui 1.0 (Build 19)
+# n.ui 1.0 (Build 20)
 
 English release notes: [CHANGELOG.en.md](CHANGELOG.en.md).
 
@@ -38,9 +38,7 @@ Other variables: NUI_ASCII (ASCII-only output), NUI_TRUECOLOR and NO_COLOR (disa
 
 ### Appearance
 
-The interface resembles a desktop environment in the project palette: gradient background, titled windows, a top status bar with load and memory information, and keyboard hints along the bottom.
-
-The full gradient is available in truecolor mode. In 256-color mode the background is solid. Disable the background with NUI_WALLPAPER=off or ui.wallpaper=false.
+A plain terminal interface in the project palette: a header with the breadcrumb, host name and time, a separator, framed blocks and keyboard hints along the bottom. The terminal background is left as it is.
 
 ## Suite manifest (nui/suite.json)
 
