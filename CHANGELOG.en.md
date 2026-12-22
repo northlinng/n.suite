@@ -14,7 +14,7 @@ Version format: VERSION (Build N). Public suite numbering starts at 1.0. Each ap
 | n.stk | 1.0 | 25 | 2.5.2 |
 | n.mail | 1.0 | 12 | 1.2.0 |
 | n.bots | 1.0 | 15 | 1.5.1 |
-| n.watchdog | 1.0 | 2 | new application |
+| n.watchdog | 1.0 | 3 | new application |
 
 ### Suite
 

@@ -9,6 +9,8 @@ import time
 import tty
 from typing import Any, Dict, List, Optional, Tuple
 
+from nui.term import C, COLOR, clip, on, pad, st, vlen
+
 from . import proto, store
 
 REV, OFF = "\x1b[7m", "\x1b[0m"
@@ -24,6 +26,25 @@ def _size() -> Tuple[int, int]:
 
 def _clip(text: str, w: int) -> str:
     return text if len(text) <= w else text[: max(0, w - 1)] + "…"
+
+
+def _bar(text: str, hints: List[Tuple[str, str]], w: int) -> str:
+    """Строка состояния: левая часть (разделитель | делит сведения), справа плашки клавиш, как в доке n.ui."""
+    if not COLOR:
+        tail = "  " + "  ".join(f"{k} {lab}" for k, lab in hints) if hints else ""
+        return REV + _clip(text.strip() + tail, w).ljust(w) + OFF
+    badge = st(" n. ", C.black, C.badge, bold=True)
+    parts = [x.strip() for x in text.split("|") if x.strip()]
+    left = badge + " " + (st(parts[0], C.acc, bold=True) if parts else "")
+    for x in parts[1:]:
+        left += st("  \u00b7  ", C.faint) + st(x, C.text)
+    right = "  ".join(st(f" {k} ", C.black, C.acc) + " " + st(lab, C.dim) for k, lab in hints)
+    if right:
+        right += " "
+    room = w - vlen(right) - 1
+    if vlen(left) > room:
+        left = clip(left, max(room, 1))
+    return on(C.panel, pad(left, max(room, 0) + 1) + right)
 
 
 class _Screen:
@@ -48,9 +69,10 @@ class _Screen:
     def out(self, text: str) -> None:
         sys.stdout.write(text)
 
-    def status(self, text: str) -> None:
+    def status(self, text: str, hints: Optional[List[Tuple[str, str]]] = None) -> None:
+        """Нижняя панель в стиле n.ui: значок «n.», сведения о сеансе слева, клавиши справа."""
         self.w, self.h = _size()
-        sys.stdout.write(f"\x1b7\x1b[{self.h};1H{REV}{_clip(text, self.w).ljust(self.w)}{OFF}\x1b8")
+        sys.stdout.write(f"\x1b7\x1b[{self.h};1H{_bar(text, hints or [], self.w)}\x1b8")
         sys.stdout.flush()
 
 
@@ -67,7 +89,7 @@ def _readline(scr: _Screen, label: str) -> Optional[str]:
     """Однострочный ввод в строке состояния (Enter — готово, Esc — отмена)."""
     buf: List[str] = []
     while True:
-        scr.status(f" {label}: {''.join(buf)}\u2588")
+        scr.status(f" {label}: {''.join(buf)}\u2588", [("Enter", "готово"), ("Esc", "отмена")])
         r, _, _ = select.select([0], [], [], 1.0)
         if not r:
             continue
@@ -109,16 +131,16 @@ def mirror(sid: str) -> int:
     ended = ""
     s.setblocking(False)
 
-    def line() -> str:
+    def line() -> Tuple[str, List[Tuple[str, str]]]:
         w, _h = _size()
-        base = f" {who}  {rc}x{rr}"
+        base = f"{who}  {rc}x{rr}"
         if rc and (rc > w or rr > _h - 1):
             base += f" (у вас {w}x{_h - 1}: растяните окно)"
-        mid = ("  | " + note) if note and time.time() < note_until else ("  | вводит: " + "".join(typed)[-40:] + "\u2588" if not ended else "  | " + ended)
-        return base + mid + "  | q выход  k завершить  m написать "
+        mid = (note if note and time.time() < note_until else ("вводит: " + "".join(typed)[-40:] + "\u2588" if not ended else ended))
+        return base + " | " + mid, ([("q", "выход")] if ended else [("q", "выход"), ("k", "завершить"), ("m", "написать")])
 
     with _Screen() as scr:
-        scr.status(line())
+        scr.status(*line())
         while True:
             try:
                 ready, _, _ = select.select([s, 0], [], [], 0.5)
@@ -143,7 +165,7 @@ def mirror(sid: str) -> int:
                     elif k == "end":
                         ended = "сеанс завершён" + (f" (код {ev['code']})" if ev.get("code") is not None else "")
                 sys.stdout.flush()
-                scr.status(line())
+                scr.status(*line())
                 if rd.eof:
                     ended = ended or "трансляция закрыта"
             if 0 in ready:
@@ -161,7 +183,7 @@ def mirror(sid: str) -> int:
                         if text and text.strip():
                             r = proto.call({"op": "say", "id": sid, "text": text.strip()})
                             note, note_until = ("отправлено" if r.get("ok") else r.get("error", "ошибка")), time.time() + 4
-                scr.status(line())
+                scr.status(*line())
     return 0
 
 
@@ -202,7 +224,7 @@ def replay(sid: str, speed: float = 1.0, max_gap: float = 2.0) -> int:
                 c, _, r2 = d.partition("x")
                 rc, rr = int(c or rc), int(r2 or rr)
             sys.stdout.flush()
-            scr.status(f" запись {who}  {rc}x{rr}  x{speed:g}  | + и - скорость  q выход ")
-        scr.status(" запись закончилась  | любая клавиша — выход ")
+            scr.status(f" запись {who}  {rc}x{rr} | x{speed:g}", [("+/-", "скорость"), ("q", "выход")])
+        scr.status(" запись закончилась", [("любая клавиша", "выход")])
         select.select([0], [], [], 3600)
     return 0

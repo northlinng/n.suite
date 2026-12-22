@@ -10,6 +10,8 @@ import sys
 import time
 from typing import Any, Dict, List, Optional
 
+from nui.term import C, COLOR, kv, st
+
 from . import PRODUCT, __label__, proto, store
 
 HELP = f"""{PRODUCT} {__label__}: контроль за терминальными сеансами пользователей сервера
@@ -219,27 +221,33 @@ def cmd_users(args: List[str]) -> int:
 def cmd_status() -> int:
     cfg = store.load_config()
     r = proto.call({"op": "status"})
-    print(f"{PRODUCT} {__label__}")
+    print(st(f" {PRODUCT} ", C.black, C.badge, bold=True) + " " + st(__label__, C.dim))
+    print()
     if r.get("ok"):
-        print(f"  служба: работает {fmt_dur(r['uptime'])}, идущих сеансов: {r['active']}")
+        print(" " + st("●", C.ok) + " " + kv("служба", f"работает {fmt_dur(r['uptime'])}, идущих сеансов: {r['active']}", 22))
     else:
-        print("  служба: " + r.get("error", "не работает"))
-    print("  следим за: " + (", ".join(cfg["users"]) or "никем"))
-    print(f"  короткие сеансы (до {cfg['min_secs']} с) в списках скрыты и стираются через {cfg['short_keep_days']} дн.")
-    print(f"  если службы нет: {'не пускать' if cfg['fail'] == 'closed' else 'пускать без записи'}  | хранить: {cfg['keep_days']} дн.  | предупреждение пользователю: {'да' if cfg['banner'] else 'нет'}")
+        print(" " + st("○", C.bad) + " " + kv("служба", st(r.get("error", "не работает"), C.bad), 22))
+    print("   " + kv("следим за", ", ".join(cfg["users"]) or "никем", 22))
+    print("   " + kv("короткие сеансы", f"до {cfg['min_secs']} с скрыты, стираются через {cfg['short_keep_days']} дн.", 22))
+    print("   " + kv("если службы нет", "не пускать" if cfg["fail"] == "closed" else "пускать без записи", 22))
+    print("   " + kv("хранить", f"{cfg['keep_days']} дн.", 22))
+    print("   " + kv("предупреждение", "да" if cfg["banner"] else "нет", 22))
     return 0
 
 
 def cmd_ls(args: List[str]) -> int:
     items = fetch("-a" in args, "-a" in args)
     if not items:
-        print("Сеансов нет." if "-a" in args else "Сейчас никто из наблюдаемых не подключён (nwatch ls -a: все записи).")
+        print(st("Сеансов нет." if "-a" in args else "Сейчас никто из наблюдаемых не подключён (nwatch ls -a: все записи).", C.dim))
         return 0
-    print(f"{'ID':40} {'ПОЛЬЗОВАТЕЛЬ':14} {'АДРЕС':16} {'СОСТОЯНИЕ':10} {'ДЛИТЕЛЬНОСТЬ':12} КОМАНД")
+    print(st(("  " if COLOR else "") + f"{'ID':40} {'ПОЛЬЗОВАТЕЛЬ':14} {'АДРЕС':16} {'СОСТОЯНИЕ':10} {'ДЛИТЕЛЬНОСТЬ':12} КОМАНД", C.dim))
     now = time.time()
     for m in items:
         dur = (m.get("end") or now) - m.get("start", now)
-        print(f"{m['id']:40} {m.get('user', ''):14} {m.get('ip', ''):16} {state_of(m):10} {fmt_dur(dur):12} {m.get('ncmds', 0)}")
+        run = state_of(m) == "идёт"
+        dot = st("●", C.ok) if run else st("○", C.faint)
+        row = f"{m['id']:40} {m.get('user', ''):14} {m.get('ip', ''):16} {state_of(m):10} {fmt_dur(dur):12} {m.get('ncmds', 0)}"
+        print((f"{dot} " if COLOR else "") + (st(row, C.text) if run else st(row, C.dim)))
     return 0
 
 

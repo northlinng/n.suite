@@ -1,7 +1,8 @@
 # n.watchdog Changelog
 
-## 1.0 (Build 2) — Initial release
+## 1.0 (Build 3) — Initial release
 
+- Live view and replay use an n.ui-style bottom bar (n. badge, session details, key chips); `nwatch ls` and `nwatch status` are coloured.
 - The message of the day is printed by the recorder, because sshd skips it when a forced command is set.
 - Finished sessions shorter than `min_secs` (3 s by default; client probes like `true`) are hidden from lists but still recorded; `nwatch ls -a` shows them. They are removed after `short_keep_days`.
 - Added recording of SSH terminal sessions for chosen users (`nwatch users add NAME`): input, output, window size, address and duration.

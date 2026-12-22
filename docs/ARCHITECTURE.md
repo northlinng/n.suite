@@ -77,7 +77,7 @@ The suite starts public version numbering at 1.0. Each application has a version
 | n.ui | 19 | 1.4.3 |
 | n.core | 18 | 1.4.0 |
 | n.exp | 10 | 1.0.0 |
-| n.watchdog | 2 | новая программа |
+| n.watchdog | 3 | новая программа |
 | n.panel | 17 | 1.3.3 |
 | n.stk | 25 | 2.5.2 |
 | n.mail | 12 | 1.2.0 |
